@@ -1,0 +1,1402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#111113">
+    <title>Lemma · Math study</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Crect width='28' height='28' rx='8' fill='%238fa8f8'/%3E%3Cpath d='M10 7.5v12.5h9' fill='none' stroke='%23111113' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='18.5' cy='10' r='2.4' fill='%23111113'/%3E%3C/svg%3E">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,400;0,700;1,400&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = { theme: { extend: { fontFamily: {
+            sans: ['Lato', 'system-ui', 'sans-serif'],
+            mono: ['Lato', 'system-ui', 'sans-serif']
+        } } } };
+    </script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+    <style>
+        :root {
+            --bg: #111113; --surface: #18181b; --surface-2: #1f1f23;
+            --line: #27272a; --line-2: #3a3a40;
+            --text: #ececee; --muted: #a1a1aa; --faint: #71717a;
+            --ok: #4ade80; --bad: #f87171;
+            --accent: #8fa8f8;
+            --t-log: #7aa2f7; --t-ari: #b49cf3; --t-geo: #73c991; --t-trig: #e0af68; --t-dbl: #f08ca0; --t-eq: #6fc7e8;
+        }
+        html { color-scheme: dark; }
+        body { background: var(--bg); color: var(--text); font-family: Lato, system-ui, sans-serif; font-size: 16px; letter-spacing: .01em; }
+        ::selection { background: #3f3f46; }
+        :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+        .muted { color: var(--muted); }
+        .faint { color: var(--faint); }
+        .label { font-size: 12px; font-weight: 500; color: var(--faint); }
+        .hide { display: none !important; }
+        /* Type setup modelled on Khan Academy: Lato for reading, Plus Jakarta Sans for headings and
+           controls, and math in the standard TeX font at about 1.2x, as Khan Academy and Brilliant do. */
+        .katex { font-size: 1.18em; }
+        h1, h2, h3, .tab, .btn, .brand-title, .v-title, .sum-score, .sum-stats dd, .question, .quiz-q,
+        .study-card h3, .set-row .t, .modal-box h2, #pomodoro-timer {
+            font-family: "Plus Jakarta Sans", Lato, system-ui, sans-serif;
+        }
+        .question, .answer, .f-math { overflow-x: auto; overflow-y: hidden; padding-block: 2px; scrollbar-width: thin; scrollbar-color: var(--line-2) transparent; }
+        body kbd { font-family: inherit; font-size: 11.5px; color: var(--faint); border: 1px solid var(--line-2); border-radius: 4px; padding: 1px 5px; background: none; }
+
+        /* Header */
+        .app-header { border-bottom: 1px solid var(--line); background: var(--bg); }
+        .stats { display: flex; align-items: center; gap: 20px; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+        .stats b { color: var(--text); font-weight: 600; }
+        .timer { display: flex; align-items: center; gap: 4px; padding-left: 20px; border-left: 1px solid var(--line); }
+        .timer button { width: 26px; height: 26px; display: grid; place-items: center; border-radius: 5px; color: var(--faint); }
+        .timer button:hover { color: var(--text); background: var(--surface-2); }
+        .timer button svg { width: 12px; height: 12px; }
+        #pomodoro-timer { font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; min-width: 44px; text-align: center; }
+        .timer.is-paused #pomodoro-timer { color: var(--faint); }
+        .timer.is-done #pomodoro-timer { color: var(--ok); }
+        .timer-mode { font-size: 12px; color: var(--faint); margin-right: 2px; }
+        .timer.is-break .timer-mode { color: var(--ok); }
+
+        /* Break dialog */
+        .modal { position: fixed; inset: 0; z-index: 70; display: grid; place-items: center; padding: 20px; background: rgba(0, 0, 0, .62); overflow-y: auto; }
+        .modal-box { width: 100%; max-width: 560px; max-height: calc(100vh - 40px); overflow-y: auto; background: var(--surface); border: 1px solid var(--line-2); border-radius: 12px; padding: 28px; }
+        .modal-box h2 { font-size: 20px; font-weight: 600; letter-spacing: -.01em; }
+        .modal-box h3 { margin-top: 22px; font-size: 13px; font-weight: 600; color: var(--text); }
+        .modal-box p, .modal-box li { font-size: 14.5px; line-height: 1.7; color: #d4d4d8; }
+        .modal-box ul { margin-top: 6px; padding-left: 18px; list-style: disc; }
+        .modal-box li { margin-top: 3px; }
+        .modal-box li::marker { color: var(--faint); }
+        .modal-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 26px; padding-top: 20px; border-top: 1px solid var(--line); }
+
+        /* Settings */
+        .set-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; padding: 18px 0; border-top: 1px solid var(--line); }
+        .set-row:first-of-type { border-top: none; padding-top: 4px; }
+        .set-row .t { font-size: 14.5px; font-weight: 500; }
+        .set-row .d { margin-top: 2px; font-size: 13px; color: var(--faint); }
+        .num-input { display: flex; align-items: center; border: 1px solid var(--line-2); border-radius: 6px; overflow: hidden; }
+        .num-input button { width: 34px; height: 36px; color: var(--muted); font-size: 16px; }
+        .num-input button:hover { background: var(--surface-2); color: var(--text); }
+        .num-input input { width: 52px; height: 36px; text-align: center; background: transparent; border-left: 1px solid var(--line-2); border-right: 1px solid var(--line-2); outline: none; font-variant-numeric: tabular-nums; -moz-appearance: textfield; }
+        .num-input input::-webkit-outer-spin-button, .num-input input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+        .num-input .unit { padding: 0 10px; font-size: 13px; color: var(--faint); }
+        .switch { position: relative; width: 38px; height: 22px; flex: none; }
+        .switch input { position: absolute; inset: 0; opacity: 0; cursor: pointer; z-index: 1; }
+        .switch span { position: absolute; inset: 0; border-radius: 999px; background: var(--line-2); transition: background .15s; }
+        .switch span::after { content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 999px; background: var(--muted); transition: transform .15s, background .15s; }
+        .switch input:checked + span { background: var(--accent); }
+        .switch input:checked + span::after { transform: translateX(16px); background: var(--bg); }
+        .switch input:focus-visible + span { outline: 2px solid var(--faint); outline-offset: 2px; }
+
+        /* Study */
+        .study-card { display: grid; gap: 18px; padding: 22px 24px; border-radius: 10px; background: var(--surface); border: 1px solid var(--line); }
+        @media (min-width: 768px) { .study-card { grid-template-columns: 220px 1fr; gap: 28px; } }
+        .study-card h3 { font-size: 15px; font-weight: 600; }
+        .study-card .covers { margin-top: 6px; font-size: 13.5px; line-height: 1.6; color: var(--muted); }
+        .study-card .to-cards { margin-top: 12px; font-size: 13px; color: var(--accent); opacity: .85; }
+        .study-card .to-cards:hover { color: var(--text); }
+        .video { display: flex; gap: 14px; align-items: center; padding: 8px; margin: -8px; border-radius: 8px; transition: background .12s; }
+        .video:hover { background: var(--surface-2); }
+        .video + .video { margin-top: 6px; }
+        .video img { width: 136px; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 6px; background: var(--surface-2); flex: none; }
+        .video .vt { font-size: 14.5px; font-weight: 500; line-height: 1.45; }
+        .video .vc { margin-top: 3px; font-size: 12.5px; color: var(--faint); }
+
+        /* Tabs */
+        .tabs { display: flex; gap: 28px; border-bottom: 1px solid var(--line); overflow-x: auto; scrollbar-width: none; }
+        .tab { padding: 14px 0 12px; font-size: 14px; font-weight: 500; color: var(--muted); border-bottom: 2px solid transparent; margin-bottom: -1px; white-space: nowrap; }
+        .tab:hover { color: var(--text); }
+        .tab.is-active { color: var(--text); border-color: var(--accent); }
+        .tab .count { color: var(--faint); margin-left: 6px; font-variant-numeric: tabular-nums; }
+
+        /* Topics */
+        .topic-list { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+        .topic-btn { flex: 0 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 14px; padding: 7px 12px; border-radius: 6px; border: 1px solid var(--line); font-size: 14px; color: var(--muted); text-align: left; }
+        .topic-btn:hover { color: var(--text); background: var(--surface); }
+        .topic-btn.is-active { color: var(--text); background: var(--surface-2); border-color: var(--line-2); }
+        .topic-btn .count { font-size: 12px; color: var(--faint); font-variant-numeric: tabular-nums; }
+        @media (min-width: 1024px) {
+            .topic-list { flex-direction: column; gap: 2px; }
+            .topic-btn { width: 100%; border-color: transparent; }
+            .topic-btn.is-active { border-color: transparent; }
+        }
+        .text-btn { font-size: 13px; color: var(--faint); padding: 6px 12px; }
+        .text-btn:hover { color: var(--text); }
+        .reset-side { display: none; flex-direction: column; align-items: flex-start; margin-top: 16px; }
+        .reset-mobile { display: flex; flex-wrap: wrap; justify-content: center; margin-top: 24px; }
+        @media (min-width: 1024px) { .reset-side { display: flex; } .reset-mobile { display: none; } }
+
+        /* Panels */
+        .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 24px; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .035); }
+        @media (min-width: 768px) { .panel { padding: 32px; } }
+        .card-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 13px; color: var(--faint); font-variant-numeric: tabular-nums; }
+        .card-front { min-height: 190px; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 28px 0; }
+        .prompt { color: var(--muted); font-size: 15px; max-width: 40rem; margin-bottom: 14px; line-height: 1.6; }
+        .question { font-size: clamp(1.3rem, 2.4vw, 1.7rem); font-weight: 500; line-height: 1.5; max-width: 100%; }
+        .answer-wrap { display: grid; gap: 24px; border-top: 1px solid var(--line); padding: 24px 0 28px; }
+        .answer { font-size: clamp(1.1rem, 2vw, 1.35rem); text-align: center; line-height: 1.6; }
+        .notes { font-size: 14.5px; line-height: 1.75; color: #d4d4d8; }
+        .actions { display: flex; justify-content: center; gap: 10px; border-top: 1px solid var(--line); padding-top: 22px; }
+        .shortcut-hint { margin-top: 12px; text-align: center; font-size: 12px; color: var(--faint); }
+
+        /* Buttons */
+        .btn { display: inline-flex; align-items: center; justify-content: center; height: 40px; padding: 0 18px; border-radius: 6px; font-size: 14px; font-weight: 500; color: var(--text); border: 1px solid var(--line-2); background: transparent; white-space: nowrap; transition: background .12s, border-color .12s; }
+        .btn:hover { background: var(--surface-2); border-color: #4a4a52; }
+        .btn-primary { background: var(--text); border-color: var(--text); color: #111113; }
+        .btn-primary:hover { background: #fff; border-color: #fff; }
+
+        /* Practice */
+        .progress { height: 2px; background: var(--line); margin: 16px 0 26px; }
+        .progress span { display: block; height: 100%; width: 0; background: var(--accent); transition: width .2s; }
+        .quiz-q { font-size: clamp(1.15rem, 2vw, 1.35rem); font-weight: 500; line-height: 1.55; margin-bottom: 22px; }
+        .opt { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 12px 14px; text-align: left; font-size: 15px; color: var(--text); border: 1px solid var(--line); border-radius: 8px; transition: background .12s, border-color .12s; }
+        .opt:hover:not(:disabled) { background: var(--surface-2); border-color: var(--line-2); }
+        .opt .letter { flex: none; width: 14px; font-size: 13px; font-weight: 500; color: var(--faint); }
+        .opt.correct { border-color: var(--ok); }
+        .opt.correct .letter { color: var(--ok); }
+        .opt.wrong { border-color: var(--bad); }
+        .opt.wrong .letter { color: var(--bad); }
+        .opt.dim { opacity: .45; }
+        .feedback { margin-top: 22px; padding: 2px 0 2px 16px; border-left: 2px solid; font-size: 14.5px; line-height: 1.75; color: #d4d4d8; }
+        .feedback.ok { border-color: var(--ok); }
+        .feedback.bad { border-color: var(--bad); }
+        .feedback .head { display: block; font-weight: 600; color: var(--text); margin-bottom: 2px; }
+        .feedback .extra { margin-top: 10px; }
+
+        /* Practice results */
+        .sum-score { margin-top: 4px; font-size: 40px; font-weight: 600; letter-spacing: -.02em; line-height: 1.1; font-variant-numeric: tabular-nums; }
+        .sum-score .faint { font-size: 24px; font-weight: 500; }
+        .sum-stats { display: flex; flex-wrap: wrap; gap: 32px; }
+        .sum-stats dt { font-size: 12px; color: var(--faint); }
+        .sum-stats dd { margin-top: 2px; font-size: 18px; font-weight: 600; font-variant-numeric: tabular-nums; }
+        .sum-topics { display: grid; gap: 10px; }
+        .topic-row { display: grid; grid-template-columns: minmax(110px, 180px) 1fr 52px; align-items: center; gap: 16px; font-size: 14px; }
+        .topic-row .bar { height: 4px; background: var(--line); border-radius: 2px; overflow: hidden; }
+        .topic-row .bar span { display: block; height: 100%; background: var(--muted); }
+        .topic-row .n { text-align: right; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+        .sum-toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 20px; border-bottom: 1px solid var(--line); }
+        .filter-group { display: flex; gap: 2px; }
+        .filter-group button { padding: 5px 10px; border-radius: 6px; font-size: 13px; color: var(--muted); }
+        .filter-group button:hover { color: var(--text); }
+        .filter-group button.is-active { background: var(--surface-2); color: var(--text); }
+        .filter-group .c { color: var(--faint); margin-left: 3px; font-variant-numeric: tabular-nums; }
+        .select-links { display: flex; align-items: center; gap: 12px; font-size: 13px; color: var(--faint); }
+        .select-links button { color: var(--muted); }
+        .select-links button:hover { color: var(--text); }
+        .sum-list li { display: flex; gap: 14px; padding: 16px 20px; border-top: 1px solid var(--line); }
+        .sum-list li:first-child { border-top: none; }
+        .sum-list li.excluded .sum-body { opacity: .45; }
+        .sum-list input[type=checkbox] { width: 16px; height: 16px; margin-top: 3px; accent-color: var(--accent); cursor: pointer; flex: none; }
+        .sum-list .num { flex: none; width: 22px; padding-top: 1px; font-size: 13px; color: var(--faint); font-variant-numeric: tabular-nums; }
+        .sum-q { font-size: 15px; line-height: 1.55; }
+        .sum-tag { margin-top: 2px; font-size: 12px; color: var(--faint); }
+        .sum-ans { margin-top: 10px; display: grid; gap: 4px; font-size: 14px; }
+        .sum-ans .k { display: inline-block; min-width: 112px; font-size: 13px; color: var(--faint); }
+        .v-ok { color: var(--ok); }
+        .v-bad { color: var(--bad); }
+        .sum-list details { margin-top: 8px; }
+        .sum-list summary { cursor: pointer; font-size: 13px; color: var(--faint); list-style: none; }
+        .sum-list summary::-webkit-details-marker { display: none; }
+        .sum-list summary:hover { color: var(--text); }
+        .sum-list details[open] summary { margin-bottom: 4px; }
+        .sum-list .expl { font-size: 14px; line-height: 1.7; color: #d4d4d8; }
+        .status { flex: none; align-self: flex-start; font-size: 12px; font-weight: 500; padding: 2px 8px; border-radius: 4px; border: 1px solid; }
+        .status.ok { color: var(--ok); border-color: rgba(74, 222, 128, .35); }
+        .status.bad { color: var(--bad); border-color: rgba(248, 113, 113, .35); }
+        .status.skip { color: var(--faint); border-color: var(--line-2); }
+        .sum-actions { position: sticky; bottom: 0; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-top: 16px; padding: 14px 0; background: var(--bg); border-top: 1px solid var(--line); }
+        .btn:disabled { opacity: .4; pointer-events: none; }
+
+        /* Formula vault */
+        .search { display: flex; align-items: center; gap: 10px; height: 42px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); }
+        .search:focus-within { border-color: var(--line-2); }
+        .search svg { width: 16px; height: 16px; color: var(--faint); flex: none; }
+        .search input { flex: 1; min-width: 0; background: transparent; outline: none; font-size: 14.5px; color: var(--text); }
+        .search input::placeholder { color: var(--faint); }
+        .v-card { padding: 22px 24px; border-radius: 10px; background: var(--surface); border: 1px solid var(--line); }
+        .v-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
+        .v-title { font-weight: 600; font-size: 15px; }
+        .v-title { display: flex; align-items: center; gap: 10px; }
+        .v-title .sw { width: 8px; height: 8px; border-radius: 50%; background: var(--c); flex: none; }
+        .v-count { font-size: 12px; color: var(--faint); }
+        .v-sub { margin: 18px 0 2px; font-size: 13px; font-weight: 600; color: var(--c); }
+        .f-row { display: grid; grid-template-columns: 1fr; gap: 4px; padding: 12px 0; border-top: 1px solid var(--line); }
+        @media (min-width: 640px) { .f-row { grid-template-columns: 120px 1fr; gap: 16px; } }
+        .f-label { font-size: 13px; color: var(--faint); padding-top: 3px; }
+        .f-math { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 22px; font-size: 14.5px; }
+        .f-math .note { color: var(--faint); font-size: 12.5px; }
+
+        /* Toast */
+        .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); opacity: 0; padding: 9px 14px; border-radius: 8px; background: var(--surface-2); border: 1px solid var(--line-2); font-size: 13.5px; transition: opacity .2s; z-index: 60; pointer-events: none; white-space: nowrap; }
+        .toast.show { opacity: 1; }
+
+        .tab { display: inline-flex; align-items: center; }
+        .tab-icon { display: none; width: 21px; height: 21px; }
+
+        /* ---------- Phones ---------- */
+        @media (max-width: 639px) {
+            body { font-size: 15px; }
+            main { padding-top: 18px; padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
+            .timer { padding-left: 0; border-left: none; }
+
+            /* Bottom tab bar */
+            .tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 50; margin: 0 !important; gap: 0; overflow: visible;
+                    background: rgba(17, 17, 19, .97); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+                    border-top: 1px solid var(--line); border-bottom: none; padding: 6px 4px calc(6px + env(safe-area-inset-bottom)); }
+            .tab { flex: 1; flex-direction: column; justify-content: center; gap: 3px; padding: 5px 0; margin: 0; border: none; font-size: 11.5px; color: var(--faint); }
+            .tab.is-active { color: var(--text); border: none; }
+            .tab .count { display: none; }
+            .tab-icon { display: block; }
+
+            /* Grading buttons stay reachable above the tab bar */
+            .panel { padding: 20px; }
+            .actions { position: sticky; bottom: calc(62px + env(safe-area-inset-bottom)); z-index: 5; background: var(--surface);
+                       margin: 0 -20px -20px; padding: 14px 20px 16px; border-radius: 0 0 10px 10px; }
+            .actions .btn, #grade-btns { flex: 1; }
+            #grade-btns .btn { flex: 1; }
+            .card-front { min-height: 150px; padding: 22px 0; }
+
+            .quiz-q { margin-bottom: 18px; }
+            .opt { min-height: 52px; }
+            .sum-actions { bottom: calc(62px + env(safe-area-inset-bottom)); }
+            .sum-actions > div { width: 100%; }
+            .sum-actions .btn { flex: 1; }
+            .sum-stats { gap: 22px; }
+            .sum-score { font-size: 34px; }
+            .topic-row { grid-template-columns: 1fr 70px 40px; gap: 10px; }
+            .sum-toolbar, .sum-list li { padding-left: 16px; padding-right: 16px; }
+            .sum-ans .k { display: block; min-width: 0; }
+
+            .study-card { padding: 18px; }
+            .video img { width: 104px; }
+            .video .vt { font-size: 14px; }
+
+            .v-card { padding: 18px; }
+            .set-row .num-input { margin-left: auto; }
+            .set-row:has(.switch) { flex-wrap: nowrap; }
+            .modal { padding: 12px; align-items: end; }
+            .modal-box { padding: 22px 20px; max-height: calc(100vh - 24px); }
+            .modal-actions .btn { flex: 1; }
+            .toast { bottom: calc(80px + env(safe-area-inset-bottom)); }
+        }
+
+        /* Detail */
+        .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--c, var(--faint)); flex: none; }
+        .with-dot { display: inline-flex; align-items: center; gap: 8px; }
+        .brand { display: flex; align-items: center; gap: 10px; min-width: 0; color: var(--text); }
+        .brand-mark { width: 28px; height: 28px; flex: none; display: block; }
+        .brand-name { font-family: "Plus Jakarta Sans", Lato, sans-serif; font-size: 19px; font-weight: 700; letter-spacing: -.035em; line-height: 1; }
+        .brand-name .dot-accent { color: var(--accent); }
+        .brand-tag { font-size: 12px; color: var(--faint); padding-left: 10px; margin-left: 2px; border-left: 1px solid var(--line-2); white-space: nowrap; }
+        .app-header { border-bottom: none; }
+        .header-progress { height: 2px; background: var(--line); }
+        .header-progress span { display: block; height: 100%; width: 0; background: var(--accent); transition: width .5s ease; }
+        .v-card, .study-card { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .035); }
+        .study-card { border-left: 2px solid var(--c); }
+        .topic-btn { flex-direction: column; align-items: stretch; gap: 7px; }
+        .topic-btn .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+        .topic-btn .bar { display: block; height: 2px; border-radius: 2px; background: var(--line); overflow: hidden; }
+        .topic-btn .bar span { display: block; height: 100%; background: var(--c); opacity: .85; transition: width .4s ease; }
+        .card-bar { height: 2px; margin-top: 14px; background: var(--line); border-radius: 2px; overflow: hidden; }
+        .card-bar span { display: block; height: 100%; width: 0; background: var(--c, var(--accent)); transition: width .4s ease; }
+        .topic-row .bar span { background: var(--c, var(--muted)); }
+
+        .fade { animation: fade .15s ease-out both; }
+        @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+        @media (prefers-reduced-motion: reduce) { .fade { animation: none; } }
+    </style>
+</head>
+<body class="min-h-screen antialiased">
+
+    <header class="app-header">
+        <div class="max-w-5xl mx-auto px-5 h-14 flex items-center justify-between gap-4">
+            <a href="#" class="brand" onclick="switchTab('flashcards'); return false;" aria-label="Lemma, go to flashcards">
+                <svg class="brand-mark" viewBox="0 0 28 28" aria-hidden="true">
+                    <rect width="28" height="28" rx="8" fill="#8fa8f8"/>
+                    <path d="M10 7.5v12.5h9" fill="none" stroke="#111113" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+                    <circle cx="18.5" cy="10" r="2.4" fill="#111113"/>
+                </svg>
+                <span class="brand-name">lemma<span class="dot-accent">.</span></span>
+                <span class="brand-tag hidden md:inline">Math study</span>
+            </a>
+            <div class="flex items-center gap-5">
+                <div class="stats hidden sm:flex">
+                    <span><b id="mastered-count">0/0</b> mastered</span>
+                </div>
+                <div class="timer" id="timer-wrap" title="Pomodoro timer">
+                    <span id="timer-mode" class="timer-mode">Focus</span>
+                    <button id="timer-toggle" onclick="toggleTimer()" aria-label="Pause timer"></button>
+                    <span id="pomodoro-timer">25:00</span>
+                    <button onclick="resetTimer()" aria-label="Reset timer">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <div class="header-progress"><span id="header-progress-fill"></span></div>
+    </header>
+
+    <main class="max-w-5xl mx-auto px-5 pb-24">
+
+        <nav class="tabs mb-8" role="tablist" aria-label="Study modes">
+            <button role="tab" aria-selected="true" id="tab-flashcards" class="tab is-active" onclick="switchTab('flashcards')">
+                <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="14" height="13" rx="2"/><path d="M7 4h12a2 2 0 0 1 2 2v11"/></svg>
+                <span>Flashcards</span><span class="count" id="deck-remaining-badge">0</span>
+            </button>
+            <button role="tab" aria-selected="false" id="tab-quiz" class="tab" onclick="switchTab('quiz')">
+                <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 11 3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+                <span>Practice</span><span class="count" id="quiz-count-badge"></span>
+            </button>
+            <button role="tab" aria-selected="false" id="tab-cheatsheet" class="tab" onclick="switchTab('cheatsheet')">
+                <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 5H6l6 7-6 7h12"/></svg>
+                <span>Formulas</span>
+            </button>
+            <button role="tab" aria-selected="false" id="tab-study" class="tab" onclick="switchTab('study')">
+                <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M10 8.5v7l6-3.5z"/></svg>
+                <span>Study</span>
+            </button>
+            <button role="tab" aria-selected="false" id="tab-settings" class="tab sm:ml-auto" onclick="switchTab('settings')">
+                <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>
+                <span>Settings</span>
+            </button>
+        </nav>
+
+        <!-- ==================== SECTION 1: FLASHCARDS ==================== -->
+        <section id="section-flashcards" class="grid lg:grid-cols-[230px_minmax(0,1fr)] gap-6 lg:gap-10">
+            <aside class="lg:sticky lg:top-6 self-start min-w-0">
+                <div class="label px-3 mb-2 hidden lg:block">Topics</div>
+                <div id="topic-list" class="topic-list"></div>
+                <div class="reset-side">
+                    <button onclick="resetMastery('topic')" class="text-btn reset-topic">Reset this topic</button>
+                    <button onclick="resetMastery('all')" class="text-btn">Reset all progress</button>
+                </div>
+            </aside>
+
+            <div class="min-w-0">
+                <div id="flashcard-stage">
+                    <div class="panel" id="card">
+                        <div class="card-top">
+                            <span id="card-category"></span>
+                            <span id="card-progress"></span>
+                        </div>
+                        <div class="card-bar" id="card-bar"><span id="card-bar-fill"></span></div>
+
+                        <div class="card-front">
+                            <p id="card-prompt" class="prompt"></p>
+                            <div id="card-content" class="question">Loading…</div>
+                        </div>
+
+                        <div id="card-answer-box" class="answer-wrap hidden">
+                            <div>
+                                <div class="label text-center mb-2">Answer</div>
+                                <div id="card-answer" class="answer"></div>
+                            </div>
+                            <div class="grid md:grid-cols-2 gap-6 notes">
+                                <div><div class="label mb-1.5">Why it works</div><div id="card-proof"></div></div>
+                                <div><div class="label mb-1.5">Example</div><div id="card-example"></div></div>
+                            </div>
+                        </div>
+
+                        <div class="actions">
+                            <button onclick="revealCard()" id="reveal-btn" class="btn btn-primary px-8">Show answer</button>
+                            <div id="grade-btns" class="hidden flex gap-2">
+                                <button onclick="markStillFuzzy()" id="hard-btn" class="btn">Still fuzzy</button>
+                                <button onclick="markGotIt()" id="next-btn" class="btn btn-primary">Got it</button>
+                            </div>
+                        </div>
+                    </div>
+                    <p class="shortcut-hint hidden md:block">Space to reveal · 1 got it · 2 still fuzzy. “Got it” removes the card from the deck.</p>
+                </div>
+
+                <div id="mastered-celebration" class="panel hidden text-center py-16">
+                    <h2 id="celeb-title" class="text-xl font-semibold">Topic complete</h2>
+                    <p class="muted mt-2 max-w-sm mx-auto">Every card here is marked as mastered. Pick another topic, or reset to go through them again.</p>
+                    <div class="flex flex-wrap justify-center gap-2 mt-7">
+                        <button id="celeb-all-btn" onclick="setFilter('All')" class="btn btn-primary">Study all topics</button>
+                        <button onclick="resetMastery()" class="btn" id="celeb-reset-btn">Reset progress</button>
+                    </div>
+                </div>
+
+                <div class="reset-mobile">
+                    <button onclick="resetMastery('topic')" class="text-btn reset-topic">Reset this topic</button>
+                    <button onclick="resetMastery('all')" class="text-btn">Reset all progress</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== SECTION 2: PRACTICE ==================== -->
+        <section id="section-quiz" class="hidden max-w-3xl mx-auto">
+            <!-- Question view -->
+            <div id="quiz-run">
+                <div class="panel">
+                    <div class="card-top">
+                        <span id="quiz-tag"></span>
+                        <span id="quiz-progress-text"></span>
+                    </div>
+                    <div class="progress"><span id="quiz-progress-fill"></span></div>
+                    <h2 id="quiz-question" class="quiz-q">Loading…</h2>
+                    <div id="quiz-options" class="grid sm:grid-cols-2 gap-2.5"></div>
+                    <div id="quiz-feedback" class="feedback hidden"></div>
+                    <div class="flex items-center justify-between gap-4 mt-7 min-h-[40px]">
+                        <span id="quiz-score" class="text-sm faint"></span>
+                        <div class="flex items-center gap-2">
+                            <button onclick="endRound()" id="quiz-end-btn" class="text-btn">End round</button>
+                            <button onclick="nextQuizQuestion()" id="quiz-next-btn" class="btn btn-primary hidden">Next</button>
+                        </div>
+                    </div>
+                </div>
+                <p class="shortcut-hint hidden md:block">1–4 to answer · Enter for the next question</p>
+            </div>
+
+            <!-- Results overview -->
+            <div id="quiz-summary" class="hidden">
+                <div class="panel">
+                    <div class="flex flex-wrap items-end justify-between gap-6">
+                        <div>
+                            <div class="label" id="sum-title">Round complete</div>
+                            <div class="sum-score"><span id="sum-score">0</span><span class="faint"> / <span id="sum-total">0</span></span></div>
+                        </div>
+                        <dl class="sum-stats">
+                            <div><dt>Accuracy</dt><dd id="sum-pct">–</dd></div>
+                            <div><dt>Incorrect</dt><dd id="sum-wrong">–</dd></div>
+                            <div><dt>Skipped</dt><dd id="sum-skipped">–</dd></div>
+                            <div><dt>Time</dt><dd id="sum-time">–</dd></div>
+                        </dl>
+                    </div>
+                    <div class="mt-8 pt-6 border-t border-[var(--line)]">
+                        <div class="label mb-3">By topic</div>
+                        <div id="sum-topics" class="sum-topics"></div>
+                    </div>
+                </div>
+
+                <div class="panel mt-4 !p-0 overflow-hidden">
+                    <div class="sum-toolbar">
+                        <div class="filter-group" id="sum-filter">
+                            <button data-f="all" class="is-active">All <span class="c" id="f-all"></span></button>
+                            <button data-f="bad">Missed <span class="c" id="f-bad"></span></button>
+                            <button data-f="ok">Correct <span class="c" id="f-ok"></span></button>
+                        </div>
+                        <div class="select-links">
+                            <span>Select</span>
+                            <button onclick="selectWhere(() => true)">All</button>
+                            <button onclick="selectWhere(r => r.status !== 'ok')">Missed</button>
+                            <button onclick="selectWhere(() => false)">None</button>
+                        </div>
+                    </div>
+                    <ol id="sum-list" class="sum-list"></ol>
+                </div>
+
+                <div class="sum-actions">
+                    <span id="sum-selected" class="text-sm muted"></span>
+                    <div class="flex flex-wrap gap-2">
+                        <button class="btn" onclick="startQuizRound()">Full round (<span id="sum-all-count"></span>)</button>
+                        <button id="retake-btn" class="btn btn-primary" onclick="retakeSelected()">Retake selected</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== SECTION 3: FORMULA VAULT ==================== -->
+        <section id="section-cheatsheet" class="hidden">
+            <div class="search mb-5">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+                <input id="vault-search" type="search" autocomplete="off" placeholder="Search formulas, e.g. tan or sum" oninput="filterVault(this.value)">
+                <kbd class="hidden sm:inline">/</kbd>
+            </div>
+
+            <div class="columns-1 md:columns-2 gap-5 [&>*]:mb-5 [&>*]:break-inside-avoid" id="vault-grid">
+
+                <!-- 1. Logarithms -->
+                <div class="v-card" style="--c:var(--t-log)" data-title="logarithms log ln lg">
+                    <div class="v-head">
+                        <div class="v-title"><span class="sw"></span>Logarithms</div>
+                        <span class="v-count">15 rules</span>
+                    </div>
+                    <div class="v-group">
+                        <div class="f-row"><div class="f-label">Definition</div><div class="f-math"><span>$a^n = b \iff \log_a b = n$</span><span class="note">$a>0,\ a \neq 1,\ b>0$</span></div></div>
+                        <div class="f-row"><div class="f-label">Basics</div><div class="f-math"><span>$\log_a 1 = 0$</span><span>$\log_a a = 1$</span></div></div>
+                        <div class="f-row"><div class="f-label">Cancel</div><div class="f-math"><span>$\log_a a^m = m$</span></div></div>
+                        <div class="f-row"><div class="f-label">Powers</div><div class="f-math"><span>$\log_a b^n = n\log_a b$</span><span>$\log_{a^n} b = \dfrac{1}{n}\log_a b$</span></div></div>
+                        <div class="f-row"><div class="f-label">Product / quotient</div><div class="f-math"><span>$\log_a(bc) = \log_a b + \log_a c$</span><span>$\log_a\dfrac{b}{c} = \log_a b - \log_a c$</span></div></div>
+                        <div class="f-row"><div class="f-label">Chain &amp; flip</div><div class="f-math"><span>$\log_a b \cdot \log_b c = \log_a c$</span><span>$\log_a b = \dfrac{1}{\log_b a}$</span></div></div>
+                        <div class="f-row"><div class="f-label">Exponent identities</div><div class="f-math"><span>$a^{\log_a b} = b$</span><span>$a^{n\log_a b} = b^n$</span><span>$a^{\log_b c} = c^{\log_b a}$</span></div></div>
+                        <div class="f-row"><div class="f-label">Change of base</div><div class="f-math"><span>$\log_a b = \dfrac{\log_c b}{\log_c a}$</span></div></div>
+                        <div class="f-row"><div class="f-label">Special logs</div><div class="f-math"><span>$\lg b = \log_{10} b$</span><span>$\ln b = \log_e b$</span><span>$\ln e = 1$</span></div></div>
+                    </div>
+                </div>
+
+                <!-- 2. Sequences -->
+                <div class="v-card" style="--c:var(--t-ari)" data-title="sequences progression series">
+                    <div class="v-head">
+                        <div class="v-title"><span class="sw"></span>Sequences</div>
+                        <span class="v-count">arithmetic · geometric</span>
+                    </div>
+                    <div class="v-group" data-title="arithmetic">
+                        <div class="v-sub">Arithmetic &nbsp;$(+d)$</div>
+                        <div class="f-row"><div class="f-label">nth term &amp; difference</div><div class="f-math"><span>$a_n = a_1 + (n-1)d$</span><span>$d = \dfrac{a_n - a_m}{n - m}$</span></div></div>
+                        <div class="f-row"><div class="f-label">Term from sum</div><div class="f-math"><span>$a_n = S_n - S_{n-1}$</span></div></div>
+                        <div class="f-row"><div class="f-label">Sum $S_n$</div><div class="f-math"><span>$S_n = \dfrac{a_1 + a_n}{2}\cdot n = \dfrac{2a_1 + (n-1)d}{2}\cdot n$</span></div></div>
+                        <div class="f-row"><div class="f-label">Mean &amp; index sum</div><div class="f-math"><span>$a_k = \dfrac{a_n + a_m}{2}$ <span class="note">$k=\dfrac{n+m}{2}$</span></span><span>$a_n+a_m = a_k+a_l$ <span class="note">$n+m=k+l$</span></span></div></div>
+                    </div>
+                    <div class="v-group" style="--c:var(--t-geo)" data-title="geometric">
+                        <div class="v-sub">Geometric &nbsp;$(\times q)$</div>
+                        <div class="f-row"><div class="f-label">nth term &amp; ratio</div><div class="f-math"><span>$b_n = b_1 \cdot q^{n-1}$</span><span>$q^{n-m} = \dfrac{b_n}{b_m}$</span></div></div>
+                        <div class="f-row"><div class="f-label">Mean &amp; index product</div><div class="f-math"><span>$b_k^2 = b_n \cdot b_m$ <span class="note">$k=\dfrac{n+m}{2}$</span></span><span>$b_n b_m = b_k b_l$ <span class="note">$n+m=k+l$</span></span></div></div>
+                        <div class="f-row"><div class="f-label">Finite &amp; infinite sum</div><div class="f-math"><span>$S_n = \dfrac{b_1(q^n - 1)}{q - 1}$</span><span>$S = \dfrac{b_1}{1 - q}$ <span class="note">$|q|&lt;1$</span></span></div></div>
+                    </div>
+                </div>
+
+                <!-- 3. Trig basics -->
+                <div class="v-card" style="--c:var(--t-trig)" data-title="trigonometry trig basics addition double angle">
+                    <div class="v-head">
+                        <div class="v-title"><span class="sw"></span>Trig basics, addition &amp; double angles</div>
+                    </div>
+                    <div class="v-group">
+                        <div class="f-row"><div class="f-label">Pythagorean</div><div class="f-math"><span>$\sin^2\alpha + \cos^2\alpha = 1$</span><span>$1+\tan^2\alpha = \dfrac{1}{\cos^2\alpha}$</span><span>$1+\cot^2\alpha = \dfrac{1}{\sin^2\alpha}$</span></div></div>
+                        <div class="f-row"><div class="f-label">Quotient &amp; reciprocal</div><div class="f-math"><span>$\tan\alpha = \dfrac{\sin\alpha}{\cos\alpha}$</span><span>$\cot\alpha = \dfrac{\cos\alpha}{\sin\alpha}$</span><span>$\tan\alpha\cot\alpha = 1$</span></div></div>
+                        <div class="f-row"><div class="f-label">Addition · sin, cos</div><div class="f-math"><span>$\sin(\alpha\pm\beta) = \sin\alpha\cos\beta \pm \sin\beta\cos\alpha$</span><span>$\cos(\alpha\pm\beta) = \cos\alpha\cos\beta \mp \sin\alpha\sin\beta$</span></div></div>
+                        <div class="f-row"><div class="f-label">Addition · tan, cot</div><div class="f-math"><span>$\tan(\alpha\pm\beta) = \dfrac{\tan\alpha\pm\tan\beta}{1\mp\tan\alpha\tan\beta}$</span><span>$\cot(\alpha\pm\beta) = \dfrac{\cot\alpha\cot\beta\mp 1}{\cot\beta\pm\cot\alpha}$</span></div></div>
+                        <div class="f-row"><div class="f-label">Double angle</div><div class="f-math"><span>$\sin 2\alpha = 2\sin\alpha\cos\alpha = \dfrac{2\tan\alpha}{1+\tan^2\alpha}$</span><span>$\cos 2\alpha = \cos^2\alpha - \sin^2\alpha = \dfrac{1-\tan^2\alpha}{1+\tan^2\alpha}$</span></div></div>
+                        <div class="f-row"><div class="f-label">Double tan &amp; power reduction</div><div class="f-math"><span>$\tan 2\alpha = \dfrac{2\tan\alpha}{1-\tan^2\alpha}$</span><span>$2\cos^2\alpha = 1+\cos 2\alpha$</span><span>$2\sin^2\alpha = 1-\cos 2\alpha$</span></div></div>
+                    </div>
+                </div>
+
+                <!-- 4. Sum-to-product & equations -->
+                <div class="v-card" style="--c:var(--t-dbl)" data-title="trigonometry sum to product parity even odd equations">
+                    <div class="v-head">
+                        <div class="v-title"><span class="sw"></span>Sum-to-product, parity &amp; equations</div>
+                    </div>
+                    <div class="v-group">
+                        <div class="f-row"><div class="f-label">Sum / diff · sin</div><div class="f-math"><span>$\sin\alpha \pm \sin\beta = 2\sin\dfrac{\alpha\pm\beta}{2}\cos\dfrac{\alpha\mp\beta}{2}$</span></div></div>
+                        <div class="f-row"><div class="f-label">Sum / diff · cos</div><div class="f-math"><span>$\cos\alpha+\cos\beta = 2\cos\dfrac{\alpha+\beta}{2}\cos\dfrac{\alpha-\beta}{2}$</span><span>$\cos\alpha-\cos\beta = -2\sin\dfrac{\alpha+\beta}{2}\sin\dfrac{\alpha-\beta}{2}$</span></div></div>
+                        <div class="f-row"><div class="f-label">Sum / diff · tan, cot</div><div class="f-math"><span>$\tan\alpha\pm\tan\beta = \dfrac{\sin(\alpha\pm\beta)}{\cos\alpha\cos\beta}$</span><span>$\cot\alpha\pm\cot\beta = \dfrac{\sin(\beta\pm\alpha)}{\sin\alpha\sin\beta}$</span></div></div>
+                        <div class="f-row"><div class="f-label">Even / odd</div><div class="f-math"><span>$\cos(-x) = \cos x$ <span class="note">even</span></span><span>$\sin(-x)=-\sin x,\ \tan(-x)=-\tan x,\ \cot(-x)=-\cot x$ <span class="note">odd</span></span></div></div>
+                    </div>
+                    <div class="v-group" style="--c:var(--t-eq)" data-title="trig equations solve general solution">
+                        <div class="v-sub">Equations &nbsp;<span class="normal-case tracking-normal font-medium">($k \in \mathbb{Z}$)</span></div>
+                        <div class="f-row"><div class="f-label">tan, cot</div><div class="f-math"><span>$\tan x = a \Rightarrow x = \arctan a + \pi k$</span><span>$\cot x = a \Rightarrow x = \text{arccot } a + \pi k$</span></div></div>
+                        <div class="f-row"><div class="f-label">cos, sin</div><div class="f-math"><span>$\cos x = a \Rightarrow x = \pm\arccos a + 2\pi k$</span><span>$\sin x = a \Rightarrow x = (-1)^k\arcsin a + \pi k$</span></div></div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="vault-empty" class="hidden text-center py-16 muted">
+                No formulas match <span id="vault-empty-q" class="text-[var(--text)] font-medium"></span>.
+            </div>
+        </section>
+        <!-- ==================== SECTION 4: STUDY ==================== -->
+        <section id="section-study" class="hidden">
+            <div class="mb-6 max-w-2xl">
+                <h2 class="text-lg font-semibold">Video lessons</h2>
+                <p class="muted mt-1 text-[14.5px] leading-relaxed">One short video per topic, all from The Organic Chemistry Tutor. Each explains the idea plainly and then works through examples step by step. Watch the video first, then go through that topic's flashcards.</p>
+            </div>
+            <div id="study-list" class="grid gap-3"></div>
+        </section>
+
+        <!-- ==================== SECTION 5: SETTINGS ==================== -->
+        <section id="section-settings" class="hidden max-w-2xl">
+            <div class="panel">
+                <h2 class="text-base font-semibold">Pomodoro timer</h2>
+                <p class="faint text-[13.5px] mt-1 mb-5">Changes are saved automatically. They take effect at the start of the next session, or right away if you reset the timer.</p>
+
+                <div class="set-row">
+                    <div><div class="t">Focus length</div><div class="d">How long each study session lasts.</div></div>
+                    <div class="num-input">
+                        <button type="button" onclick="stepSetting('focus', -5)" aria-label="Decrease focus length">−</button>
+                        <input id="set-focus" type="number" min="1" max="120" inputmode="numeric" onchange="setSetting('focus', this.value)">
+                        <button type="button" onclick="stepSetting('focus', 5)" aria-label="Increase focus length">+</button>
+                        <span class="unit">min</span>
+                    </div>
+                </div>
+                <div class="set-row">
+                    <div><div class="t">Break length</div><div class="d">The short break between focus sessions.</div></div>
+                    <div class="num-input">
+                        <button type="button" onclick="stepSetting('break', -1)" aria-label="Decrease break length">−</button>
+                        <input id="set-break" type="number" min="1" max="60" inputmode="numeric" onchange="setSetting('break', this.value)">
+                        <button type="button" onclick="stepSetting('break', 1)" aria-label="Increase break length">+</button>
+                        <span class="unit">min</span>
+                    </div>
+                </div>
+                <div class="set-row">
+                    <div><div class="t">Start timer automatically</div><div class="d">Begin a focus session as soon as the page opens.</div></div>
+                    <label class="switch"><input id="set-autostart" type="checkbox" onchange="setSetting('autostart', this.checked)"><span></span></label>
+                </div>
+                <div class="flex flex-wrap gap-2 pt-5 border-t border-[var(--line)]">
+                    <button class="btn" onclick="applyTimerNow()">Reset timer with these settings</button>
+                    <button class="btn" onclick="restoreDefaults()">Restore defaults</button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Break / focus dialogs -->
+    <div id="break-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="break-title">
+        <div class="modal-box">
+            <div class="label" id="break-eyebrow">Focus session complete</div>
+            <h2 id="break-title" class="mt-1">Time for a break</h2>
+            <p class="mt-3">You just finished <span id="break-done-min">25</span> minutes of focused study. Step away for <span class="break-min">5</span> minutes before the next session.</p>
+
+            <h3>What is a Pomodoro timer?</h3>
+            <p>The Pomodoro Technique is a way of studying in short, timed blocks. You work on one thing with full focus for a set time (traditionally 25 minutes), then take a short break (about 5 minutes). After four sessions, you take a longer break of 15–30 minutes. It was created by Francesco Cirillo, who named it after the tomato-shaped kitchen timer he used.</p>
+
+            <h3>Why it helps</h3>
+            <ul>
+                <li><strong class="text-[var(--text)] font-medium">Starting is easier.</strong> Committing to 25 minutes feels manageable, which makes it easier to stop putting off a big topic.</li>
+                <li><strong class="text-[var(--text)] font-medium">Focus stays sharper.</strong> Regular breaks keep you from wearing out, so your last session of the day is still productive.</li>
+                <li><strong class="text-[var(--text)] font-medium">Distractions become visible.</strong> With a clear goal for each block, you notice when your attention drifts and can bring it back.</li>
+                <li><strong class="text-[var(--text)] font-medium">It suits restless minds.</strong> Students who find it hard to sit still for long stretches, or who feel overwhelmed by a lot of material, often do much better with short sessions and a clear finish line.</li>
+            </ul>
+
+            <h3>What to do during your break</h3>
+            <ul>
+                <li>Stand up, stretch or walk around for a minute.</li>
+                <li>Drink some water or get a small snack.</li>
+                <li>Rest your eyes by looking at something far away, or step outside for fresh air.</li>
+                <li>Try to stay off your phone and social media. It's easy to lose track of time, and harder to get back into focus afterwards.</li>
+                <li>Optionally, try to recall one formula from the last session without looking it up.</li>
+            </ul>
+
+            <div class="modal-actions">
+                <button class="btn" onclick="skipBreak()">Skip break</button>
+                <button class="btn btn-primary" id="start-break-btn" onclick="startBreak()">Start&nbsp;<span class="break-min">5</span>-minute break</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="focus-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="focus-title">
+        <div class="modal-box max-w-md">
+            <div class="label">Break finished</div>
+            <h2 id="focus-title" class="mt-1">Ready for the next session?</h2>
+            <p class="mt-3">Pick up where you left off. Before you start, decide on one specific thing to finish in the next <span id="next-focus-min">25</span> minutes, such as one flashcard topic or ten practice questions.</p>
+            <div class="modal-actions">
+                <button class="btn" onclick="closeModals(); setMode('focus'); timerRunning = false; renderTimer();">Not yet</button>
+                <button class="btn btn-primary" onclick="startFocus()">Start focus session</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+    <!-- Card data lives in a JSON block so backslashes in LaTeX survive untouched -->
+    <script type="application/json" id="math-data">{"allCards": [{"id": 1, "cat": "Logarithms", "prompt": "Definition of a Logarithm: If $a^n = b$, what is $\\log_a b$?", "content": "$a^n = b \\iff \\log_a b = ?$", "answer": "$\\log_a b = n$ &nbsp;(where $a > 0, a \\neq 1, b > 0$)", "proof": "A logarithm literally asks: <em>'To what exponent ($n$) must I raise base $a$ to get $b$?'</em> It is the inverse operation of exponentiation.", "example": "Since $2^3 = 8$, the exponent needed on $2$ to get $8$ is $3$. So $\\log_2 8 = 3$."}, {"id": 2, "cat": "Logarithms", "prompt": "Zero & Identity Logarithm Rules:", "content": "$\\log_a 1 = ?$ &nbsp; and &nbsp; $\\log_a a = ?$", "answer": "$\\log_a 1 = 0$ &nbsp; and &nbsp; $\\log_a a = 1$", "proof": "Any non-zero base $a$ raised to the power $0$ equals $1$ ($a^0 = 1$), and any base raised to the power $1$ equals itself ($a^1 = a$).", "example": "$\\log_{7} 1 = 0$ (because $7^0 = 1$) and $\\log_{7} 7 = 1$ (because $7^1 = 7$)."}, {"id": 3, "cat": "Logarithms", "prompt": "Inverse Cancellation Rule (Rule #3):", "content": "$\\log_a a^m = ?$", "answer": "$m$", "proof": "If $\\log_a a^m = x$, converting to exponential form gives $a^x = a^m$. Since bases match, the exponents must be equal: $x = m$.", "example": "$\\log_{\\frac{1}{2}} \\frac{1}{32} = \\log_{\\frac{1}{2}} \\left(\\frac{1}{2}\\right)^5 = 5$."}, {"id": 4, "cat": "Logarithms", "prompt": "Power Rule (Argument Exponent vs. Base Exponent):", "content": "$\\log_a b^n = ?$ &nbsp; and &nbsp; $\\log_{a^n} b = ?$", "answer": "$\\log_a b^n = n \\log_a b$ &nbsp; and &nbsp; $\\log_{a^n} b = \\frac{1}{n}\\log_a b$", "proof": "Let $\\log_a b = x \\Rightarrow a^x = b$. Raise both sides to $n$: $(a^x)^n = b^n \\Rightarrow a^{nx} = b^n \\Rightarrow \\log_a b^n = nx = n\\log_a b$. For base $a^n$, $(a^n)^{x/n} = b$, giving $\\frac{1}{n}x$.", "example": "$\\log_5 2^7 = 7\\log_5 2$. &nbsp; And $\\log_{25} 7 = \\log_{5^2} 7 = \\frac{1}{2}\\log_5 7$."}, {"id": 5, "cat": "Logarithms", "prompt": "Product & Quotient Rules for Logarithms:", "content": "$\\log_a(b \\cdot c) = ?$ &nbsp; and &nbsp; $\\log_a\\left(\\frac{b}{c}\\right) = ?$", "answer": "$\\log_a b + \\log_a c$ &nbsp; and &nbsp; $\\log_a b - \\log_a c$", "proof": "Let $b = a^x$ and $c = a^y$. Then $b \\cdot c = a^x \\cdot a^y = a^{x+y}$. Taking $\\log_a$ gives $x + y = \\log_a b + \\log_a c$. Division subtracts exponents: $a^x / a^y = a^{x-y}$.", "example": "$\\log_6 4 + \\log_6 9 = \\log_6(4 \\cdot 9) = \\log_6 36 = 2$."}, {"id": 6, "cat": "Logarithms", "prompt": "Chain Rule & Reciprocal Base Flip:", "content": "$\\log_a b \\cdot \\log_b c = ?$ &nbsp; and &nbsp; $\\log_a b = ?$", "answer": "$\\log_a c$ &nbsp; and &nbsp; $\\frac{1}{\\log_b a}$", "proof": "Using change-of-base to base 10: $\\frac{\\log b}{\\log a} \\cdot \\frac{\\log c}{\\log b} = \\frac{\\log c}{\\log a} = \\log_a c$. Setting $c = a$ gives $\\log_a b \\cdot \\log_b a = \\log_a a = 1$.", "example": "$\\log_2 7 \\cdot \\log_7 8 = \\log_2 8 = 3$. &nbsp; Also $\\log_4 5 = \\frac{1}{\\log_5 4}$."}, {"id": 7, "cat": "Logarithms", "prompt": "Exponential-Log Identities & Base Swap (Rules #10–12):", "content": "$a^{\\log_a b} = ?$ &nbsp; and &nbsp; $a^{\\log_b c} = ?$", "answer": "$a^{\\log_a b} = b$ &nbsp; and &nbsp; $a^{\\log_b c} = c^{\\log_b a}$", "proof": "By definition, $\\log_a b$ is the exact exponent you put on $a$ to get $b$, so $a^{\\log_a b} = b$. For the swap, take $\\log_b$ of both sides: $\\log_b(a^{\\log_b c}) = \\log_b c \\cdot \\log_b a = \\log_b(c^{\\log_b a})$.", "example": "$5^{\\log_5 13} = 13$. &nbsp; Also $3^{\\log_5 4} = 4^{\\log_5 3}$."}, {"id": 8, "cat": "Logarithms", "prompt": "Change of Base Formula & Special Logs ($\\lg, \\ln$):", "content": "$\\log_a b = ?$ &nbsp;|&nbsp; What are $\\lg x$ and $\\ln x$?", "answer": "$\\log_a b = \\frac{\\log_c b}{\\log_c a}$ &nbsp;|&nbsp; $\\lg x = \\log_{10} x$, $\\ln x = \\log_e x$", "proof": "Let $x = \\log_a b \\Rightarrow a^x = b$. Take $\\log_c$ of both sides: $x \\log_c a = \\log_c b \\Rightarrow x = \\frac{\\log_c b}{\\log_c a}$. Here $e \\approx 2.718$ is Euler's number.", "example": "$\\log_9 2 = \\frac{\\log_3 2}{\\log_3 9} = \\frac{\\log_3 2}{2}$. &nbsp; $\\lg 100 = 2$ and $\\ln e = 1$."}, {"id": 9, "cat": "Arithmetic Seq", "prompt": "Arithmetic Sequence: $n$-th Term & Common Difference $d$:", "content": "$a_n = ?$ &nbsp; and &nbsp; $d = ?$", "answer": "$a_n = a_1 + (n-1)d$ &nbsp; and &nbsp; $d = \\frac{a_n - a_m}{n - m}$", "proof": "To reach the $n$-th term from the 1st term, you take $(n-1)$ equal steps of size $d$. Between any two terms $a_n$ and $a_m$, there are $(n-m)$ steps of size $d$, so $a_n - a_m = (n-m)d$.", "example": "If $a_4 = 10$ and $a_7 = 22$, then $d = \\frac{22 - 10}{7 - 4} = \\frac{12}{3} = 4$."}, {"id": 10, "cat": "Arithmetic Seq", "prompt": "Sum of First $n$ Terms ($S_n$) & Finding $a_n$ from $S_n$:", "content": "$S_n = ?$ &nbsp; and &nbsp; $a_n = ?$ (in terms of $S_n$)", "answer": "$S_n = \\frac{a_1 + a_n}{2}\\cdot n = \\frac{2a_1 + (n-1)d}{2}\\cdot n$ &nbsp;|&nbsp; $a_n = S_n - S_{n-1}$", "proof": "Gauss's pairing trick: pairing the 1st & last terms, 2nd & second-to-last gives $n/2$ pairs, each summing to $(a_1 + a_n)$. Also, subtracting the sum of the first $(n-1)$ terms from $S_n$ leaves only $a_n$.", "example": "If $S_6 = 50$ and $S_5 = 38$, then the 6th term is $a_6 = 50 - 38 = 12$."}, {"id": 11, "cat": "Arithmetic Seq", "prompt": "Arithmetic Mean & Equal Index Sum Property:", "content": "If $k = \\frac{n+m}{2}$, then $a_k = ?$ &nbsp;|&nbsp; If $n+m = k+l$, then:", "answer": "$a_k = \\frac{a_n + a_m}{2}$ &nbsp;|&nbsp; $a_n + a_m = a_k + a_l$", "proof": "$a_n + a_m = [a_1+(n-1)d] + [a_1+(m-1)d] = 2a_1 + (n+m-2)d$. Notice this depends ONLY on the sum $(n+m)$, so any two pairs with the same index sum have the exact same value!", "example": "Since $2 + 6 = 8$, $a_4 = \\frac{a_2 + a_6}{2}$. Also $a_5 + a_7 = a_2 + a_{10}$ because $5+7 = 2+10 = 12$."}, {"id": 12, "cat": "Geometric Seq", "prompt": "Geometric Sequence: $n$-th Term & Common Ratio $q$:", "content": "$b_n = ?$ &nbsp; and &nbsp; $q^{n-m} = ?$", "answer": "$b_n = b_1 \\cdot q^{n-1}$ &nbsp; and &nbsp; $q^{n-m} = \\frac{b_n}{b_m}$", "proof": "Starting at $b_1$, each step multiplies by $q$. Reaching term $n$ requires $(n-1)$ multiplications by $q$. Dividing $b_n = b_1 q^{n-1}$ by $b_m = b_1 q^{m-1}$ cancels $b_1$ and leaves $q^{n-m}$.", "example": "If $b_2 = 6$ and $b_5 = 48$, then $q^{5-2} = q^3 = \\frac{48}{6} = 8 \\implies q = 2$."}, {"id": 13, "cat": "Geometric Seq", "prompt": "Geometric Mean & Equal Index Product Property:", "content": "If $k = \\frac{n+m}{2}$, then $b_k^2 = ?$ &nbsp;|&nbsp; If $n+m = k+l$, then:", "answer": "$b_k^2 = b_n \\cdot b_m$ &nbsp;|&nbsp; $b_n \\cdot b_m = b_k \\cdot b_l$", "proof": "$b_n \\cdot b_m = (b_1 q^{n-1})(b_1 q^{m-1}) = b_1^2 q^{n+m-2}$. Since this depends ONLY on $(n+m)$, any pairs with equal index sums have equal products.", "example": "$b_4^2 = b_1 \\cdot b_7$ (since $\\frac{1+7}{2}=4$). Also $b_2 \\cdot b_{10} = b_3 \\cdot b_9$ (since $2+10 = 3+9 = 12$)."}, {"id": 14, "cat": "Geometric Seq", "prompt": "Finite Sum ($S_n$) & Infinite Geometric Sum ($|q| < 1$):", "content": "$S_n = ?$ &nbsp; and &nbsp; $S_{\\infty} = ?$ (when $|q|<1$)", "answer": "$S_n = \\frac{b_1(q^n - 1)}{q - 1}$ &nbsp; and &nbsp; $S = \\frac{b_1}{1 - q}$", "proof": "Multiply $S_n = b_1 + b_1q + \\dots + b_1q^{n-1}$ by $q$ and subtract $S_n$: $qS_n - S_n = b_1q^n - b_1 \\Rightarrow S_n(q-1) = b_1(q^n-1)$. As $n \\to \\infty$ with $|q|<1$, $q^n \\to 0$, leaving $\\frac{-b_1}{q-1} = \\frac{b_1}{1-q}$.", "example": "For $1 + \\frac{1}{2} + \\frac{1}{4} + \\dots$, $b_1 = 1, q = \\frac{1}{2}$, so $S = \\frac{1}{1 - 1/2} = 2$."}, {"id": 15, "cat": "Trig Basics", "prompt": "The 3 Pythagorean Trigonometric Identities:", "content": "$\\sin^2\\alpha + \\cos^2\\alpha = ?$ &nbsp;|&nbsp; $1 + \\tan^2\\alpha = ?$ &nbsp;|&nbsp; $1 + \\cot^2\\alpha = ?$", "answer": "$1$ &nbsp;|&nbsp; $\\frac{1}{\\cos^2\\alpha}$ &nbsp;|&nbsp; $\\frac{1}{\\sin^2\\alpha}$", "proof": "On the unit circle, $x=\\cos\\alpha, y=\\sin\\alpha$, and $x^2+y^2=1^2$. Dividing $\\sin^2\\alpha + \\cos^2\\alpha = 1$ by $\\cos^2\\alpha$ gives $\\tan^2\\alpha + 1 = \\frac{1}{\\cos^2\\alpha}$. Dividing by $\\sin^2\\alpha$ gives $1 + \\cot^2\\alpha = \\frac{1}{\\sin^2\\alpha}$.", "example": "If $\\sin\\alpha = \\frac{3}{5}$ in Q1, $\\cos\\alpha = \\sqrt{1 - (3/5)^2} = \\sqrt{\\frac{16}{25}} = \\frac{4}{5}$."}, {"id": 16, "cat": "Trig Basics", "prompt": "Quotient & Reciprocal Identities:", "content": "$\\tan\\alpha = ?$ &nbsp;|&nbsp; $\\cot\\alpha = ?$ &nbsp;|&nbsp; $\\tan\\alpha \\cdot \\cot\\alpha = ?$", "answer": "$\\frac{\\sin\\alpha}{\\cos\\alpha}$ &nbsp;|&nbsp; $\\frac{\\cos\\alpha}{\\sin\\alpha}$ &nbsp;|&nbsp; $1$", "proof": "In a right triangle, $\\tan\\alpha = \\frac{\\text{opp}}{\\text{adj}} = \\frac{\\text{opp}/\\text{hyp}}{\\text{adj}/\\text{hyp}} = \\frac{\\sin\\alpha}{\\cos\\alpha}$. Since $\\cot\\alpha$ is its reciprocal, multiplying them cancels everything to $1$.", "example": "If $\\tan\\alpha = 3$, then $\\cot\\alpha = \\frac{1}{3}$ immediately because $3 \\cdot \\frac{1}{3} = 1$."}, {"id": 17, "cat": "Trig Basics", "prompt": "Addition Formulas for Sine & Cosine:", "content": "$\\sin(\\alpha \\pm \\beta) = ?$ &nbsp; and &nbsp; $\\cos(\\alpha \\pm \\beta) = ?$", "answer": "$\\sin\\alpha\\cos\\beta \\pm \\sin\\beta\\cos\\alpha$ &nbsp; and &nbsp; $\\cos\\alpha\\cos\\beta \\mp \\sin\\alpha\\sin\\beta$", "proof": "Derived from rotating coordinates by angle $\\beta$ on the unit circle. Memory trick: <strong>Sine keeps the same sign</strong> and mixes $\\sin\\cos$; <strong>Cosine flips the sign</strong> ($\\mp$) and groups $\\cos\\cos$ then $\\sin\\sin$.", "example": "$\\sin(75^\\circ) = \\sin(45^\\circ+30^\\circ) = \\frac{\\sqrt{2}}{2}\\frac{\\sqrt{3}}{2} + \\frac{1}{2}\\frac{\\sqrt{2}}{2} = \\frac{\\sqrt{6}+\\sqrt{2}}{4}$."}, {"id": 18, "cat": "Trig Basics", "prompt": "Addition Formulas for Tangent & Cotangent:", "content": "$\\tan(\\alpha \\pm \\beta) = ?$ &nbsp; and &nbsp; $\\cot(\\alpha \\pm \\beta) = ?$", "answer": "$\\frac{\\tan\\alpha \\pm \\tan\\beta}{1 \\mp \\tan\\alpha\\tan\\beta}$ &nbsp; and &nbsp; $\\frac{\\cot\\alpha\\cot\\beta \\mp 1}{\\cot\\beta \\pm \\cot\\alpha}$", "proof": "Write $\\tan(\\alpha+\\beta) = \\frac{\\sin(\\alpha+\\beta)}{\\cos(\\alpha+\\beta)} = \\frac{\\sin\\alpha\\cos\\beta + \\cos\\alpha\\sin\\beta}{\\cos\\alpha\\cos\\beta - \\sin\\alpha\\sin\\beta}$, then divide every term in numerator and denominator by $\\cos\\alpha\\cos\\beta$.", "example": "$\\tan(45^\\circ + \\alpha) = \\frac{\\tan 45^\\circ + \\tan\\alpha}{1 - \\tan 45^\\circ\\tan\\alpha} = \\frac{1 + \\tan\\alpha}{1 - \\tan\\alpha}$."}, {"id": 19, "cat": "Trig Basics", "prompt": "Even & Odd Parity Rules:", "content": "$\\cos(-x) = ?$ &nbsp; vs. &nbsp; $\\sin(-x), \\tan(-x), \\cot(-x) = ?$", "answer": "$\\cos(-x) = \\cos x$ (Even) &nbsp;|&nbsp; $\\sin(-x) = -\\sin x, \\tan(-x) = -\\tan x, \\cot(-x) = -\\cot x$ (Odd)", "proof": "Angle $-x$ reflects across the x-axis: the x-coordinate ($\\cos$) stays identical, while the y-coordinate ($\\sin$) negates. Since $\\tan = \\sin/\\cos$, negative divided by positive is negative.", "example": "$\\cos(-60^\\circ) = \\cos(60^\\circ) = \\frac{1}{2}$, whereas $\\sin(-60^\\circ) = -\\sin(60^\\circ) = -\\frac{\\sqrt{3}}{2}$."}, {"id": 20, "cat": "Double & Sum-Prod", "prompt": "Double Angle Formulas for $\\sin 2\\alpha$ and $\\cos 2\\alpha$:", "content": "$\\sin 2\\alpha = ?$ &nbsp; and &nbsp; $\\cos 2\\alpha = ?$", "answer": "$2\\sin\\alpha\\cos\\alpha = \\frac{2\\tan\\alpha}{1+\\tan^2\\alpha}$ &nbsp;|&nbsp; $\\cos^2\\alpha - \\sin^2\\alpha = \\frac{1-\\tan^2\\alpha}{1+\\tan^2\\alpha}$", "proof": "Set $\\beta = \\alpha$ in the addition formulas! $\\sin(\\alpha+\\alpha) = \\sin\\alpha\\cos\\alpha + \\sin\\alpha\\cos\\alpha = 2\\sin\\alpha\\cos\\alpha$. And $\\cos(\\alpha+\\alpha) = \\cos\\alpha\\cos\\alpha - \\sin\\alpha\\sin\\alpha = \\cos^2\\alpha - \\sin^2\\alpha$.", "example": "$2\\sin(15^\\circ)\\cos(15^\\circ) = \\sin(2 \\cdot 15^\\circ) = \\sin(30^\\circ) = \\frac{1}{2}$."}, {"id": 21, "cat": "Double & Sum-Prod", "prompt": "Double Angle for $\\tan 2\\alpha$, $\\cot 2\\alpha$ & Half-Angle Power Reduction:", "content": "$\\tan 2\\alpha = ?$ &nbsp;|&nbsp; $2\\cos^2\\alpha = ?$ &nbsp;|&nbsp; $2\\sin^2\\alpha = ?$", "answer": "$\\tan 2\\alpha = \\frac{2\\tan\\alpha}{1-\\tan^2\\alpha}$ &nbsp;|&nbsp; $2\\cos^2\\alpha = 1+\\cos 2\\alpha$ &nbsp;|&nbsp; $2\\sin^2\\alpha = 1-\\cos 2\\alpha$", "proof": "Since $\\cos 2\\alpha = 2\\cos^2\\alpha - 1$, adding $1$ gives $2\\cos^2\\alpha = 1 + \\cos 2\\alpha$. Similarly, $\\cos 2\\alpha = 1 - 2\\sin^2\\alpha$ rearranges to $2\\sin^2\\alpha = 1 - \\cos 2\\alpha$.", "example": "$2\\sin^2(22.5^\\circ) = 1 - \\cos(45^\\circ) = 1 - \\frac{\\sqrt{2}}{2}$."}, {"id": 22, "cat": "Double & Sum-Prod", "prompt": "Sum-to-Product Formulas for Sine:", "content": "$\\sin\\alpha + \\sin\\beta = ?$ &nbsp; and &nbsp; $\\sin\\alpha - \\sin\\beta = ?$", "answer": "$2\\sin\\frac{\\alpha+\\beta}{2}\\cos\\frac{\\alpha-\\beta}{2}$ &nbsp; and &nbsp; $2\\sin\\frac{\\alpha-\\beta}{2}\\cos\\frac{\\alpha+\\beta}{2}$", "proof": "Let $\\alpha = x+y$ and $\\beta = x-y$ (so $x=\\frac{\\alpha+\\beta}{2}, y=\\frac{\\alpha-\\beta}{2}$). Adding $\\sin(x+y) + \\sin(x-y)$ cancels the $\\cos x\\sin y$ terms, leaving $2\\sin x\\cos y$.", "example": "$\\sin 75^\\circ + \\sin 15^\\circ = 2\\sin 45^\\circ \\cos 30^\\circ = 2\\left(\\frac{\\sqrt{2}}{2}\\right)\\left(\\frac{\\sqrt{3}}{2}\\right) = \\frac{\\sqrt{6}}{2}$."}, {"id": 23, "cat": "Double & Sum-Prod", "prompt": "Sum-to-Product Formulas for Cosine:", "content": "$\\cos\\alpha + \\cos\\beta = ?$ &nbsp; and &nbsp; $\\cos\\alpha - \\cos\\beta = ?$", "answer": "$2\\cos\\frac{\\alpha+\\beta}{2}\\cos\\frac{\\alpha-\\beta}{2}$ &nbsp; and &nbsp; $-2\\sin\\frac{\\alpha+\\beta}{2}\\sin\\frac{\\alpha-\\beta}{2}$", "proof": "Subtracting $\\cos(x+y) - \\cos(x-y) = (\\cos x\\cos y - \\sin x\\sin y) - (\\cos x\\cos y + \\sin x\\sin y) = -2\\sin x\\sin y$. Watch out for that minus sign!", "example": "$\\cos 75^\\circ - \\cos 15^\\circ = -2\\sin 45^\\circ\\sin 30^\\circ = -2\\left(\\frac{\\sqrt{2}}{2}\\right)\\left(\\frac{1}{2}\\right) = -\\frac{\\sqrt{2}}{2}$."}, {"id": 24, "cat": "Double & Sum-Prod", "prompt": "Sum/Difference of Tangents & Cotangents:", "content": "$\\tan\\alpha \\pm \\tan\\beta = ?$ &nbsp; and &nbsp; $\\cot\\alpha \\pm \\cot\\beta = ?$", "answer": "$\\frac{\\sin(\\alpha \\pm \\beta)}{\\cos\\alpha\\cos\\beta}$ &nbsp; and &nbsp; $\\frac{\\sin(\\beta \\pm \\alpha)}{\\sin\\alpha\\sin\\beta}$", "proof": "Combine fractions with a common denominator: $\\frac{\\sin\\alpha}{\\cos\\alpha} + \\frac{\\sin\\beta}{\\cos\\beta} = \\frac{\\sin\\alpha\\cos\\beta + \\cos\\alpha\\sin\\beta}{\\cos\\alpha\\cos\\beta} = \\frac{\\sin(\\alpha+\\beta)}{\\cos\\alpha\\cos\\beta}$.", "example": "$\\tan 15^\\circ + \\tan 30^\\circ = \\frac{\\sin(15^\\circ + 30^\\circ)}{\\cos 15^\\circ\\cos 30^\\circ} = \\frac{\\sin 45^\\circ}{\\cos 15^\\circ\\cos 30^\\circ}$."}, {"id": 25, "cat": "Trig Equations", "prompt": "General Solutions for $\\tan x = a$ and $\\cot x = a$:", "content": "$\\tan x = a \\implies x = ?$ &nbsp;|&nbsp; $\\cot x = a \\implies x = ?$", "answer": "$x = \\arctan a + \\pi k$ &nbsp;|&nbsp; $x = \\text{arccot } a + \\pi k$ &nbsp;($k \\in \\mathbb{Z}, a \\in (-\\infty, \\infty)$)", "proof": "Both $\\tan x$ and $\\cot x$ have a fundamental period of $\\pi$ (they repeat every $180^\\circ$), so adding $\\pi k$ captures every single solution on the number line.", "example": "$\\tan x = 1 \\implies x = \\arctan(1) + \\pi k = \\frac{\\pi}{4} + \\pi k, \\quad k \\in \\mathbb{Z}$."}, {"id": 26, "cat": "Trig Equations", "prompt": "General Solution & Special Cases for $\\cos x = a$ ($a \\in [-1,1]$):", "content": "$\\cos x = a \\implies x = ?$ &nbsp;|&nbsp; Special: $a = 0, 1, -1$", "answer": "$x = \\pm\\arccos a + 2\\pi k$ &nbsp;|&nbsp; $a=0: \\frac{\\pi}{2}+\\pi k$ &nbsp;|&nbsp; $a=1: 2\\pi k$ &nbsp;|&nbsp; $a=-1: \\pi+2\\pi k$", "proof": "On the unit circle, cosine is the x-coordinate. Both $+\\theta$ and $-\\theta$ have the exact same x-coordinate, and cosine repeats every $2\\pi$.", "example": "$\\cos x = \\frac{1}{2} \\implies x = \\pm\\frac{\\pi}{3} + 2\\pi k, \\quad k \\in \\mathbb{Z}$."}, {"id": 27, "cat": "Trig Equations", "prompt": "General Solution & Special Cases for $\\sin x = a$ ($a \\in [-1,1]$):", "content": "$\\sin x = a \\implies x = ?$ &nbsp;|&nbsp; Special: $a = 0, 1, -1$", "answer": "$x = (-1)^k\\arcsin a + \\pi k$ &nbsp;|&nbsp; $a=0: \\pi k$ &nbsp;|&nbsp; $a=1: \\frac{\\pi}{2}+2\\pi k$ &nbsp;|&nbsp; $a=-1: -\\frac{\\pi}{2}+2\\pi k$", "proof": "Sine is the y-coordinate, which is identical at $\\theta$ (in Q1) and $\\pi - \\theta$ (in Q2). Writing $(-1)^k\\arcsin a + \\pi k$ combines both families into one compact formula: even $k$ gives $+\\theta + 2\\pi m$, odd $k$ gives $\\pi - \\theta + 2\\pi m$.", "example": "From your notes: $\\sin(2x + \\frac{\\pi}{5}) = 1 \\implies 2x + \\frac{\\pi}{5} = \\frac{\\pi}{2} + 2\\pi k \\implies 2x = \\frac{3\\pi}{10} + 2\\pi k \\implies x = \\frac{3\\pi}{20} + \\pi k$."}], "quizQuestions": [{"tag": "Logarithms", "question": "Evaluate $\\log_2 7 \\cdot \\log_7 8$ using the logarithm chain rule.", "options": [{"text": "$3$", "correct": true, "rationale": "<strong>Proof:</strong> By Rule #8 ($\\log_a b \\cdot \\log_b c = \\log_a c$), the $7$s cancel out: $\\log_2 7 \\cdot \\log_7 8 = \\log_2 8$. Since $2^3 = 8$, the answer is $3$."}, {"text": "$7$", "correct": false, "rationale": "The $7$s cancel via change of base ($\\frac{\\log 7}{\\log 2} \\cdot \\frac{\\log 8}{\\log 7} = \\log_2 8 = 3$)."}, {"text": "$56$", "correct": false, "rationale": "You do not multiply the arguments across different bases."}, {"text": "$1$", "correct": false, "rationale": "It would only equal $1$ if it were $\\log_2 7 \\cdot \\log_7 2$."}]}, {"tag": "Logarithms", "question": "Simplify $\\log_{25} 7$ using the base-power rule $\\log_{a^n} b = \\frac{1}{n}\\log_a b$.", "options": [{"text": "$\\frac{1}{2}\\log_5 7$", "correct": true, "rationale": "<strong>Proof:</strong> Rewrite $25$ as $5^2$. Pulling the exponent $2$ out from the base puts it in the denominator: $\\log_{5^2} 7 = \\frac{1}{2}\\log_5 7$."}, {"text": "$2\\log_5 7$", "correct": false, "rationale": "An exponent on the <em>argument</em> multiplies by $n$, whereas an exponent on the <em>base</em> divides by $n$ ($\\frac{1}{2}$)."}, {"text": "$\\log_5 14$", "correct": false, "rationale": "Base exponents do not multiply the argument."}, {"text": "$\\frac{1}{5}\\log_2 7$", "correct": false, "rationale": "$25 = 5^2$, not $2^5$."}]}, {"tag": "Sequences", "question": "In a geometric sequence with positive terms, if $b_2 = 3$ and $b_{10} = 12$, what is $b_6$?", "options": [{"text": "$6$", "correct": true, "rationale": "<strong>Proof:</strong> Since $\\frac{2 + 10}{2} = 6$, $b_6$ is the geometric mean of $b_2$ and $b_{10}$: $b_6^2 = b_2 \\cdot b_{10} = 3 \\cdot 12 = 36 \\implies b_6 = 6$."}, {"text": "$7.5$", "correct": false, "rationale": "$7.5$ is the <em>arithmetic</em> mean ($\\frac{3+12}{2}$). For geometric sequences, use $b_k^2 = b_n \\cdot b_m$."}, {"text": "$36$", "correct": false, "rationale": "$36$ is $b_6^2$—don't forget to take the square root!"}, {"text": "$9$", "correct": false, "rationale": "Check the geometric mean formula: $b_6 = \\sqrt{3 \\cdot 12} = 6$."}]}, {"tag": "Sequences", "question": "In an arithmetic sequence, the sum of the first 6 terms is $S_6 = 45$ and the sum of the first 5 terms is $S_5 = 33$. What is $a_6$?", "options": [{"text": "$12$", "correct": true, "rationale": "<strong>Proof:</strong> By $a_n = S_n - S_{n-1}$, $S_6 = (a_1+\\dots+a_5) + a_6 = S_5 + a_6$. Therefore $a_6 = 45 - 33 = 12$."}, {"text": "$78$", "correct": false, "rationale": "Subtract $S_5$ from $S_6$, do not add them."}, {"text": "$7.5$", "correct": false, "rationale": "$45/6 = 7.5$ is the average term, not the 6th term."}, {"text": "$11$", "correct": false, "rationale": "$45 - 33 = 12$."}]}, {"tag": "Trigonometry", "question": "Which expression equals $\\cos 70^\\circ - \\cos 10^\\circ$ using sum-to-product formulas?", "options": [{"text": "$-2\\sin 40^\\circ\\sin 30^\\circ$", "correct": true, "rationale": "<strong>Proof:</strong> Using $\\cos\\alpha - \\cos\\beta = -2\\sin\\frac{\\alpha+\\beta}{2}\\sin\\frac{\\alpha-\\beta}{2}$, we get $-2\\sin\\frac{80^\\circ}{2}\\sin\\frac{60^\\circ}{2} = -2\\sin 40^\\circ\\sin 30^\\circ$ (which simplifies to $-\\sin 40^\\circ$)."}, {"text": "$2\\sin 40^\\circ\\sin 30^\\circ$", "correct": false, "rationale": "Careful! $\\cos\\alpha - \\cos\\beta$ has a mandatory <strong>negative</strong> sign in front ($-2\\sin\\sin$)."}, {"text": "$2\\cos 40^\\circ\\cos 30^\\circ$", "correct": false, "rationale": "That is the formula for $\\cos 70^\\circ + \\cos 10^\\circ$ (addition, not subtraction)."}, {"text": "$-2\\cos 40^\\circ\\sin 30^\\circ$", "correct": false, "rationale": "Difference of cosines turns into a product of two sines, not cosine and sine."}]}, {"tag": "Trig Equations", "question": "What is the general solution to $\\cos x = -1$?", "options": [{"text": "$x = \\pi + 2\\pi k, \\quad k \\in \\mathbb{Z}$", "correct": true, "rationale": "<strong>Proof:</strong> On the unit circle, $\\cos x$ (the x-coordinate) reaches $-1$ only on the negative x-axis at angle $\\pi$, repeating once every full rotation ($2\\pi k$)."}, {"text": "$x = \\pi + \\pi k, \\quad k \\in \\mathbb{Z}$", "correct": false, "rationale": "Adding $\\pi k$ would land on $2\\pi$ as well, where $\\cos(2\\pi) = +1$, not $-1$."}, {"text": "$x = \\frac{\\pi}{2} + \\pi k, \\quad k \\in \\mathbb{Z}$", "correct": false, "rationale": "That is the solution for $\\cos x = 0$."}, {"text": "$x = 2\\pi k, \\quad k \\in \\mathbb{Z}$", "correct": false, "rationale": "That is the solution for $\\cos x = 1$."}]}, {"tag": "Logarithms", "question": "Evaluate $\\log_3 81$.", "options": [{"text": "$4$", "correct": true, "rationale": "$81 = 3^4$, so by $\\log_a a^m = m$ the answer is $4$."}, {"text": "$27$", "correct": false, "rationale": "$27$ is $81 \\div 3$. A logarithm asks for the exponent: $3^? = 81$."}, {"text": "$3$", "correct": false, "rationale": "$3^3 = 27$, not $81$."}, {"text": "$9$", "correct": false, "rationale": "$9 = \\sqrt{81}$, but we need the exponent on $3$, which is $4$."}]},
+{"tag": "Logarithms", "question": "Simplify $\\log_6 4 + \\log_6 9$.", "options": [{"text": "$2$", "correct": true, "rationale": "Product rule: $\\log_6 4 + \\log_6 9 = \\log_6 36 = 2$, since $6^2 = 36$."}, {"text": "$\\log_6 13$", "correct": false, "rationale": "Adding logs multiplies the arguments ($4 \\cdot 9$); it does not add them."}, {"text": "$\\log_{12} 13$", "correct": false, "rationale": "The base stays $6$, and the arguments multiply: $\\log_6 36$."}, {"text": "$1$", "correct": false, "rationale": "$\\log_6 36 = 2$, because $6^2 = 36$."}]},
+{"tag": "Logarithms", "question": "Rewrite $\\log_9 2$ using base $3$.", "options": [{"text": "$\\frac{1}{2}\\log_3 2$", "correct": true, "rationale": "$9 = 3^2$, and an exponent on the base divides: $\\log_{3^2} 2 = \\frac{1}{2}\\log_3 2$."}, {"text": "$2\\log_3 2$", "correct": false, "rationale": "An exponent on the argument multiplies; an exponent on the base divides."}, {"text": "$\\log_3 4$", "correct": false, "rationale": "$\\log_3 4 = 2\\log_3 2$, which is four times too big."}, {"text": "$\\frac{\\log_3 9}{\\log_3 2}$", "correct": false, "rationale": "That fraction is upside down. Change of base gives $\\frac{\\log_3 2}{\\log_3 9}$."}]},
+{"tag": "Logarithms", "question": "Which expression equals $3^{\\log_5 4}$?", "options": [{"text": "$4^{\\log_5 3}$", "correct": true, "rationale": "By $a^{\\log_b c} = c^{\\log_b a}$, the outer base and the argument swap while the log base stays $5$."}, {"text": "$5^{\\log_3 4}$", "correct": false, "rationale": "The log base ($5$) stays where it is; only $3$ and $4$ swap."}, {"text": "$4^{\\log_3 5}$", "correct": false, "rationale": "The log base must stay $5$: $4^{\\log_5 3}$."}, {"text": "$4$", "correct": false, "rationale": "$a^{\\log_a b} = b$ only works when the outer base matches the log base."}]},
+{"tag": "Logarithms", "question": "Evaluate $\\lg 0.001$.", "options": [{"text": "$-3$", "correct": true, "rationale": "$\\lg$ is base $10$, and $0.001 = 10^{-3}$, so $\\lg 0.001 = -3$."}, {"text": "$3$", "correct": false, "rationale": "$10^3 = 1000$. Numbers between $0$ and $1$ have negative logs."}, {"text": "$-\\frac{1}{3}$", "correct": false, "rationale": "$0.001 = 10^{-3}$, so the exponent is $-3$, not its reciprocal."}, {"text": "$-2$", "correct": false, "rationale": "$10^{-2} = 0.01$. Count the decimal places: $0.001$ is $10^{-3}$."}]},
+{"tag": "Sequences", "question": "An arithmetic sequence has $a_1 = 3$ and $d = 4$. Find $a_{10}$.", "options": [{"text": "$39$", "correct": true, "rationale": "$a_{10} = a_1 + 9d = 3 + 36 = 39$."}, {"text": "$43$", "correct": false, "rationale": "That uses $10d$. There are only $n - 1 = 9$ steps from $a_1$ to $a_{10}$."}, {"text": "$40$", "correct": false, "rationale": "$a_{10} = 3 + (10-1)\\cdot 4 = 39$."}, {"text": "$35$", "correct": false, "rationale": "$35$ is $a_9$. Use $a_n = a_1 + (n-1)d$ with $n = 10$."}]},
+{"tag": "Sequences", "question": "In an arithmetic sequence, $a_4 = 10$ and $a_7 = 22$. Find $d$.", "options": [{"text": "$4$", "correct": true, "rationale": "$d = \\frac{a_7 - a_4}{7 - 4} = \\frac{12}{3} = 4$."}, {"text": "$12$", "correct": false, "rationale": "$12$ is the total change over $3$ steps; divide by $3$."}, {"text": "$3$", "correct": false, "rationale": "$3$ is the number of steps, not the step size."}, {"text": "$6$", "correct": false, "rationale": "$\\frac{22 - 10}{7 - 4} = 4$."}]},
+{"tag": "Sequences", "question": "An arithmetic sequence has $a_1 = 2$ and $d = 3$. Find $S_{20}$.", "options": [{"text": "$610$", "correct": true, "rationale": "$S_{20} = \\frac{2a_1 + 19d}{2}\\cdot 20 = \\frac{4 + 57}{2}\\cdot 20 = 610$."}, {"text": "$640$", "correct": false, "rationale": "That uses $20d$ instead of $(n-1)d = 19d$."}, {"text": "$1220$", "correct": false, "rationale": "Don't forget to divide by $2$ in $\\frac{a_1 + a_n}{2}\\cdot n$."}, {"text": "$59$", "correct": false, "rationale": "$59$ is $a_{20}$, the last term, not the sum."}]},
+{"tag": "Sequences", "question": "In an arithmetic sequence, $a_3 + a_{11} = 40$. Find $a_7$.", "options": [{"text": "$20$", "correct": true, "rationale": "$7 = \\frac{3 + 11}{2}$, so $a_7 = \\frac{a_3 + a_{11}}{2} = 20$."}, {"text": "$40$", "correct": false, "rationale": "$40$ is $a_3 + a_{11}$; the middle term is their average."}, {"text": "$10$", "correct": false, "rationale": "Divide the sum by $2$, not $4$."}, {"text": "$14$", "correct": false, "rationale": "$14$ is the index sum $3 + 11$, not a term value."}]},
+{"tag": "Sequences", "question": "A geometric sequence has $b_1 = 3$ and $q = 2$. Find $b_6$.", "options": [{"text": "$96$", "correct": true, "rationale": "$b_6 = b_1 q^5 = 3 \\cdot 32 = 96$."}, {"text": "$192$", "correct": false, "rationale": "That uses $q^6$. The exponent is $n - 1 = 5$."}, {"text": "$48$", "correct": false, "rationale": "$48$ is $b_5 = 3 \\cdot 2^4$."}, {"text": "$36$", "correct": false, "rationale": "$3 \\cdot 2 \\cdot 6$ mixes up multiplying by $q$ with raising to a power."}]},
+{"tag": "Sequences", "question": "In a geometric sequence, $b_2 = 6$ and $b_5 = 48$. Find $q$.", "options": [{"text": "$2$", "correct": true, "rationale": "$q^{5-2} = \\frac{b_5}{b_2} = 8$, so $q^3 = 8$ and $q = 2$."}, {"text": "$8$", "correct": false, "rationale": "$8$ is $q^3$. Take the cube root."}, {"text": "$14$", "correct": false, "rationale": "That treats it as arithmetic: $\\frac{48 - 6}{3}$. Geometric sequences divide terms."}, {"text": "$4$", "correct": false, "rationale": "$4^3 = 64$, not $8$."}]},
+{"tag": "Sequences", "question": "Find the sum of the infinite geometric series $8 + 4 + 2 + 1 + \\dots$", "options": [{"text": "$16$", "correct": true, "rationale": "$b_1 = 8$, $q = \\frac{1}{2}$, so $S = \\frac{b_1}{1 - q} = \\frac{8}{1/2} = 16$."}, {"text": "$15$", "correct": false, "rationale": "$15$ is only the first four terms. The infinite sum approaches $16$."}, {"text": "$4$", "correct": false, "rationale": "$S = \\frac{8}{1 - 1/2}$, which divides by $\\frac{1}{2}$, i.e. doubles."}, {"text": "It diverges", "correct": false, "rationale": "$|q| = \\frac{1}{2} < 1$, so the series converges."}]},
+{"tag": "Sequences", "question": "Find $1 + 3 + 9 + 27 + 81$ using the geometric sum formula.", "options": [{"text": "$121$", "correct": true, "rationale": "$S_5 = \\frac{b_1(q^5 - 1)}{q - 1} = \\frac{243 - 1}{2} = 121$."}, {"text": "$243$", "correct": false, "rationale": "$243 = 3^5$ is the next term, not the sum."}, {"text": "$242$", "correct": false, "rationale": "Divide $3^5 - 1$ by $q - 1 = 2$."}, {"text": "$120$", "correct": false, "rationale": "$\\frac{243 - 1}{2} = 121$."}]},
+{"tag": "Sequences", "question": "In a geometric sequence, $b_6 = 5$. Find $b_3 \\cdot b_9$.", "options": [{"text": "$25$", "correct": true, "rationale": "$3 + 9 = 6 + 6$, so $b_3 b_9 = b_6^2 = 25$."}, {"text": "$10$", "correct": false, "rationale": "That's $2b_6$, the arithmetic version. Geometric sequences multiply: $b_6^2$."}, {"text": "$5$", "correct": false, "rationale": "$b_6$ is the geometric mean of $b_3$ and $b_9$, so their product is $b_6^2$."}, {"text": "$125$", "correct": false, "rationale": "Only two factors: $b_6 \\cdot b_6 = 25$."}]},
+{"tag": "Sequences", "question": "For which ratio does an infinite geometric series have a finite sum?", "options": [{"text": "$q = -\\frac{1}{2}$", "correct": true, "rationale": "The sum $\\frac{b_1}{1 - q}$ exists only when $|q| < 1$, and $|-\\frac{1}{2}| = \\frac{1}{2}$."}, {"text": "$q = 2$", "correct": false, "rationale": "$|q| > 1$: the terms keep growing."}, {"text": "$q = 1$", "correct": false, "rationale": "With $q = 1$ every term equals $b_1$, so the sum grows without bound."}, {"text": "$q = -1$", "correct": false, "rationale": "$|q| = 1$: the partial sums keep jumping between two values."}]},
+{"tag": "Trigonometry", "question": "If $\\sin\\alpha = \\frac{3}{5}$ and $\\alpha$ is in the first quadrant, find $\\tan\\alpha$.", "options": [{"text": "$\\frac{3}{4}$", "correct": true, "rationale": "$\\cos\\alpha = \\sqrt{1 - \\frac{9}{25}} = \\frac{4}{5}$, so $\\tan\\alpha = \\frac{3/5}{4/5} = \\frac{3}{4}$."}, {"text": "$\\frac{4}{3}$", "correct": false, "rationale": "That's $\\cot\\alpha$. $\\tan = \\frac{\\sin}{\\cos}$."}, {"text": "$\\frac{4}{5}$", "correct": false, "rationale": "That's $\\cos\\alpha$."}, {"text": "$\\frac{3}{5}$", "correct": false, "rationale": "That's $\\sin\\alpha$ itself."}]},
+{"tag": "Trigonometry", "question": "Find $\\cos 75^\\circ$ using $75^\\circ = 45^\\circ + 30^\\circ$.", "options": [{"text": "$\\frac{\\sqrt{6} - \\sqrt{2}}{4}$", "correct": true, "rationale": "$\\cos 45^\\circ\\cos 30^\\circ - \\sin 45^\\circ\\sin 30^\\circ = \\frac{\\sqrt{6}}{4} - \\frac{\\sqrt{2}}{4}$."}, {"text": "$\\frac{\\sqrt{6} + \\sqrt{2}}{4}$", "correct": false, "rationale": "That's $\\sin 75^\\circ$. Cosine of a sum flips the sign to minus."}, {"text": "$\\frac{\\sqrt{2} - \\sqrt{6}}{4}$", "correct": false, "rationale": "That's negative, but $75^\\circ$ is in the first quadrant, so cosine is positive."}, {"text": "$\\frac{\\sqrt{2}}{2} + \\frac{\\sqrt{3}}{2}$", "correct": false, "rationale": "$\\cos(\\alpha + \\beta) \\neq \\cos\\alpha + \\cos\\beta$."}]},
+{"tag": "Trigonometry", "question": "Evaluate $\\sin 15^\\circ \\cos 15^\\circ$.", "options": [{"text": "$\\frac{1}{4}$", "correct": true, "rationale": "$\\sin 15^\\circ\\cos 15^\\circ = \\frac{1}{2}\\sin 30^\\circ = \\frac{1}{2}\\cdot\\frac{1}{2} = \\frac{1}{4}$."}, {"text": "$\\frac{1}{2}$", "correct": false, "rationale": "$\\frac{1}{2}$ is $2\\sin 15^\\circ\\cos 15^\\circ$. Here the $2$ is missing, so halve it."}, {"text": "$\\frac{\\sqrt{3}}{4}$", "correct": false, "rationale": "That would be $\\frac{1}{2}\\sin 60^\\circ$. The doubled angle is $30^\\circ$."}, {"text": "$1$", "correct": false, "rationale": "$\\sin^2 + \\cos^2 = 1$, but this is a product, not a sum of squares."}]},
+{"tag": "Trigonometry", "question": "If $\\tan\\alpha = \\frac{1}{2}$, find $\\tan 2\\alpha$.", "options": [{"text": "$\\frac{4}{3}$", "correct": true, "rationale": "$\\tan 2\\alpha = \\frac{2\\tan\\alpha}{1 - \\tan^2\\alpha} = \\frac{1}{3/4} = \\frac{4}{3}$."}, {"text": "$1$", "correct": false, "rationale": "$\\tan 2\\alpha \\neq 2\\tan\\alpha$. Use the double-angle formula."}, {"text": "$\\frac{4}{5}$", "correct": false, "rationale": "$\\frac{2\\tan\\alpha}{1 + \\tan^2\\alpha} = \\frac{4}{5}$ is $\\sin 2\\alpha$. For tangent the denominator has a minus."}, {"text": "$\\frac{3}{4}$", "correct": false, "rationale": "That's the reciprocal. $\\frac{1}{3/4} = \\frac{4}{3}$."}]},
+{"tag": "Trigonometry", "question": "Evaluate $\\sin 75^\\circ + \\sin 15^\\circ$.", "options": [{"text": "$\\frac{\\sqrt{6}}{2}$", "correct": true, "rationale": "$2\\sin\\frac{75^\\circ + 15^\\circ}{2}\\cos\\frac{75^\\circ - 15^\\circ}{2} = 2\\sin 45^\\circ\\cos 30^\\circ = \\frac{\\sqrt{6}}{2}$."}, {"text": "$1$", "correct": false, "rationale": "$\\sin\\alpha + \\sin\\beta \\neq \\sin(\\alpha + \\beta) = \\sin 90^\\circ$."}, {"text": "$\\frac{\\sqrt{6}}{4}$", "correct": false, "rationale": "Don't drop the factor $2$ in front of the sum-to-product formula."}, {"text": "$\\frac{\\sqrt{2}}{2}$", "correct": false, "rationale": "That's $\\sin 45^\\circ$ alone. Multiply by $2\\cos 30^\\circ = \\sqrt{3}$."}]},
+{"tag": "Trigonometry", "question": "Which expression equals $\\tan(45^\\circ + \\alpha)$?", "options": [{"text": "$\\frac{1 + \\tan\\alpha}{1 - \\tan\\alpha}$", "correct": true, "rationale": "$\\frac{\\tan 45^\\circ + \\tan\\alpha}{1 - \\tan 45^\\circ\\tan\\alpha}$ with $\\tan 45^\\circ = 1$."}, {"text": "$\\frac{1 - \\tan\\alpha}{1 + \\tan\\alpha}$", "correct": false, "rationale": "That's $\\tan(45^\\circ - \\alpha)$."}, {"text": "$1 + \\tan\\alpha$", "correct": false, "rationale": "Tangent doesn't split over addition. You need the denominator $1 - \\tan 45^\\circ\\tan\\alpha$."}, {"text": "$\\frac{1 + \\tan\\alpha}{1 + \\tan\\alpha}$", "correct": false, "rationale": "For a sum the denominator has a minus: $1 \\mp \\tan\\alpha\\tan\\beta$."}]},
+{"tag": "Trig Equations", "question": "Solve $\\sin x = \\frac{1}{2}$.", "options": [{"text": "$x = (-1)^k\\frac{\\pi}{6} + \\pi k$", "correct": true, "rationale": "$\\arcsin\\frac{1}{2} = \\frac{\\pi}{6}$, and the general form is $(-1)^k\\arcsin a + \\pi k$."}, {"text": "$x = \\pm\\frac{\\pi}{6} + 2\\pi k$", "correct": false, "rationale": "The $\\pm$ form is for cosine. It misses $\\frac{5\\pi}{6}$ and includes $-\\frac{\\pi}{6}$, where $\\sin = -\\frac{1}{2}$."}, {"text": "$x = \\frac{\\pi}{6} + \\pi k$", "correct": false, "rationale": "With $k = 1$ this gives $\\frac{7\\pi}{6}$, where $\\sin = -\\frac{1}{2}$."}, {"text": "$x = (-1)^k\\frac{\\pi}{3} + \\pi k$", "correct": false, "rationale": "$\\sin\\frac{\\pi}{3} = \\frac{\\sqrt{3}}{2}$, not $\\frac{1}{2}$."}]},
+{"tag": "Trig Equations", "question": "Solve $\\tan x = -1$.", "options": [{"text": "$x = -\\frac{\\pi}{4} + \\pi k$", "correct": true, "rationale": "$\\arctan(-1) = -\\frac{\\pi}{4}$, and tangent repeats every $\\pi$."}, {"text": "$x = \\frac{\\pi}{4} + \\pi k$", "correct": false, "rationale": "$\\tan\\frac{\\pi}{4} = 1$. Tangent is odd, so $\\arctan(-1) = -\\frac{\\pi}{4}$."}, {"text": "$x = -\\frac{\\pi}{4} + 2\\pi k$", "correct": false, "rationale": "Tangent's period is $\\pi$. This misses $\\frac{3\\pi}{4}$."}, {"text": "$x = \\pm\\frac{\\pi}{4} + 2\\pi k$", "correct": false, "rationale": "The $\\pm$ form belongs to cosine equations."}]},
+{"tag": "Trig Equations", "question": "Solve $\\cos x = 0$.", "options": [{"text": "$x = \\frac{\\pi}{2} + \\pi k$", "correct": true, "rationale": "Cosine is $0$ at the top and bottom of the unit circle, $\\frac{\\pi}{2}$ and $\\frac{3\\pi}{2}$, which are $\\pi$ apart."}, {"text": "$x = \\frac{\\pi}{2} + 2\\pi k$", "correct": false, "rationale": "This misses $\\frac{3\\pi}{2}$, where $\\cos$ is also $0$."}, {"text": "$x = \\pi k$", "correct": false, "rationale": "That's the solution to $\\sin x = 0$."}, {"text": "$x = 2\\pi k$", "correct": false, "rationale": "That's the solution to $\\cos x = 1$."}]}]}</script>
+
+    <script>
+        const parsedData = JSON.parse(document.getElementById('math-data').textContent);
+        const allCards = parsedData.allCards;
+        const quizQuestions = parsedData.quizQuestions;
+
+        const TOPICS = {
+            'Logarithms': 'Logarithms',
+            'Arithmetic Seq': 'Arithmetic sequences',
+            'Geometric Seq': 'Geometric sequences',
+            'Trig Basics': 'Trig basics',
+            'Double & Sum-Prod': 'Double angle, sum–product',
+            'Trig Equations': 'Trig equations',
+        };
+        const labelFor = t => TOPICS[t] || t;
+        const TOPIC_COLORS = {
+            'Logarithms': 'var(--t-log)', 'Arithmetic Seq': 'var(--t-ari)', 'Geometric Seq': 'var(--t-geo)',
+            'Trig Basics': 'var(--t-trig)', 'Double & Sum-Prod': 'var(--t-dbl)', 'Trig Equations': 'var(--t-eq)',
+            'Sequences': 'var(--t-ari)', 'Trigonometry': 'var(--t-trig)',   // practice tags
+        };
+        const colorFor = t => TOPIC_COLORS[t] || 'var(--accent)';
+        const withDot = (text, key) => `<span class="with-dot"><span class="dot" style="--c:${colorFor(key)}"></span>${text}</span>`;
+        const $ = id => document.getElementById(id);
+
+        // State (same storage keys as before, so progress carries over)
+        let masteredIds = new Set(JSON.parse(localStorage.getItem('math_mastered_ids') || '[]'));
+        let activeFilter = 'All';
+        let currentCardObj = null;
+        let currentTab = 'flashcards';
+        let revealed = false;
+
+
+
+        function saveProgress() {
+            localStorage.setItem('math_mastered_ids', JSON.stringify([...masteredIds]));
+        }
+
+        function getRemainingCards() {
+            return allCards.filter(c => !masteredIds.has(c.id) && (activeFilter === 'All' || c.cat === activeFilter));
+        }
+
+        function renderMath(el) {
+            if (window.renderMathInElement) {
+                renderMathInElement(el || document.body, {
+                    delimiters: [
+                        { left: '$$', right: '$$', display: true },
+                        { left: '$', right: '$', display: false }
+                    ],
+                    throwOnError: false
+                });
+            }
+        }
+
+        function fadeIn(el) {
+            el.classList.remove('fade');
+            void el.offsetWidth;
+            el.classList.add('fade');
+        }
+
+        let toastTimer;
+        function toast(msg, ms = 1800) {
+            const t = $('toast');
+            t.textContent = msg;
+            t.classList.add('show');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => t.classList.remove('show'), ms);
+        }
+
+        // ---------- Header & topics ----------
+        function updateHUD() {
+            const total = allCards.length;
+            const done = allCards.filter(c => masteredIds.has(c.id)).length;
+            $('mastered-count').textContent = `${done}/${total}`;
+            $('deck-remaining-badge').textContent = total - done;
+            $('quiz-count-badge').textContent = quizQuestions.length;
+            $('header-progress-fill').style.width = `${(done / total) * 100}%`;
+            renderTopics();
+        }
+
+        function renderTopics() {
+            const cats = ['All', ...Object.keys(TOPICS)];
+            $('topic-list').innerHTML = cats.map(cat => {
+                const cards = cat === 'All' ? allCards : allCards.filter(c => c.cat === cat);
+                const done = cards.filter(c => masteredIds.has(c.id)).length;
+                const label = cat === 'All' ? 'All topics' : TOPICS[cat];
+                const pct = cards.length ? (done / cards.length) * 100 : 0;
+                return `<button class="topic-btn ${cat === activeFilter ? 'is-active' : ''}" data-filter="${cat}" style="--c:${colorFor(cat)}">
+                    <span class="row"><span class="with-dot min-w-0"><span class="dot"></span><span class="truncate">${label}</span></span><span class="count">${done}/${cards.length}</span></span>
+                    <span class="bar"><span style="width:${pct}%"></span></span>
+                </button>`;
+            }).join('');
+        }
+
+        $('topic-list').addEventListener('click', e => {
+            const btn = e.target.closest('.topic-btn');
+            if (btn) setFilter(btn.dataset.filter);
+        });
+
+        // ---------- Flashcards ----------
+        function setFilter(topic) {
+            activeFilter = topic;
+            refreshDeck(null);
+        }
+
+        function refreshDeck(preferredId) {
+            const remaining = getRemainingCards();
+            updateHUD();
+            updateResetLabels();
+
+            const stage = $('flashcard-stage');
+            const done = $('mastered-celebration');
+
+            if (remaining.length === 0) {
+                currentCardObj = null;
+                stage.classList.add('hidden');
+                done.classList.remove('hidden');
+                $('celeb-title').textContent = activeFilter === 'All' ? 'Deck complete' : `${labelFor(activeFilter)}: complete`;
+                $('celeb-all-btn').classList.toggle('hidden', activeFilter === 'All');
+                fadeIn(done);
+                return;
+            }
+
+            stage.classList.remove('hidden');
+            done.classList.add('hidden');
+
+            const card = remaining.find(c => c.id === preferredId) || remaining[0];
+            currentCardObj = card;
+
+            $('card-category').innerHTML = withDot(labelFor(card.cat), card.cat);
+            const inFilter = allCards.filter(c => activeFilter === 'All' || c.cat === activeFilter);
+            $('card-bar').style.setProperty('--c', colorFor(activeFilter));
+            $('card-bar-fill').style.width = `${((inFilter.length - remaining.length) / inFilter.length) * 100}%`;
+            $('card-progress').textContent = `${remaining.length} remaining`;
+            $('card-prompt').innerHTML = card.prompt;
+            $('card-content').innerHTML = card.content;
+            $('card-answer').innerHTML = card.answer;
+            $('card-proof').innerHTML = card.proof;
+            $('card-example').innerHTML = card.example;
+
+            revealed = false;
+            $('card-answer-box').classList.add('hidden');
+            $('reveal-btn').classList.remove('hidden');
+            $('grade-btns').classList.add('hidden');
+
+            fadeIn($('card'));
+            renderMath($('card'));
+        }
+
+        function revealCard() {
+            if (revealed || !currentCardObj) return;
+            revealed = true;
+            const box = $('card-answer-box');
+            box.classList.remove('hidden');
+            fadeIn(box);
+            $('reveal-btn').classList.add('hidden');
+            $('grade-btns').classList.remove('hidden');
+            renderMath(box);
+        }
+
+        function nextIdAfterCurrent() {
+            const rem = getRemainingCards();
+            const i = rem.findIndex(c => c.id === currentCardObj.id);
+            return rem.length > 1 ? rem[(i + 1) % rem.length].id : null;
+        }
+
+        function markGotIt() {
+            if (!revealed || !currentCardObj) return;
+            const nextId = nextIdAfterCurrent();
+            masteredIds.add(currentCardObj.id);
+            saveProgress();
+            refreshDeck(nextId);
+        }
+
+        function markStillFuzzy() {
+            if (!revealed || !currentCardObj) return;
+            const nextId = nextIdAfterCurrent() ?? currentCardObj.id;
+            refreshDeck(nextId);
+        }
+
+        // scope: 'all', 'topic' (the selected topic), or omitted (follows the selected topic)
+        function resetMastery(scope) {
+            const all = scope === 'all' || activeFilter === 'All';
+            const name = all ? '' : labelFor(activeFilter);
+            const ids = allCards.filter(c => all || c.cat === activeFilter).map(c => c.id).filter(id => masteredIds.has(id));
+            if (ids.length === 0) { toast(all ? 'Nothing to reset yet' : `Nothing to reset in ${name}`); return; }
+            const msg = all
+                ? `Put all ${ids.length} mastered cards back into the deck?`
+                : `Put ${ids.length} mastered ${name} card${ids.length === 1 ? '' : 's'} back into the deck?`;
+            if (!confirm(msg)) return;
+            ids.forEach(id => masteredIds.delete(id));
+            saveProgress();
+            refreshDeck(null);
+            toast(all ? 'All progress reset' : `${name} reset`);
+        }
+
+        function updateResetLabels() {
+            const isAll = activeFilter === 'All';
+            document.querySelectorAll('.reset-topic').forEach(b => {
+                b.classList.toggle('hidden', isAll);
+                b.textContent = `Reset ${labelFor(activeFilter)}`;
+            });
+            $('celeb-reset-btn').textContent = isAll ? 'Reset all progress' : `Reset ${labelFor(activeFilter)}`;
+        }
+
+        // ---------- Tabs ----------
+        function switchTab(tab) {
+            currentTab = tab;
+            ['flashcards', 'quiz', 'cheatsheet', 'study', 'settings'].forEach(t => {
+                $(`section-${t}`).classList.toggle('hidden', t !== tab);
+                $(`tab-${t}`).classList.toggle('is-active', t === tab);
+                $(`tab-${t}`).setAttribute('aria-selected', t === tab);
+            });
+            fadeIn($(`section-${tab}`));
+            window.scrollTo({ top: 0 });
+            if (tab === 'flashcards') refreshDeck(currentCardObj && currentCardObj.id);
+            if (tab === 'quiz' && !quizStarted) startQuizRound();
+            renderMath($(`section-${tab}`));
+        }
+
+        // ---------- Practice ----------
+        let quizSeq = [];          // question indices for this round, in order
+        let quizPos = 0;           // position within the round
+        let quizStarted = false;
+        let quizAnswered = false;
+        let quizOrder = [];        // option order for the current question
+        let quizResults = [];      // { qi, chosen, ok }
+        let roundStart = 0;
+        let quizView = 'run';      // 'run' | 'summary'
+        let summaryRows = [];
+        let sumFilter = 'all';
+        let selected = new Set();  // question indices picked for the next retake
+
+        function shuffle(arr) {
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        function showQuizView(view) {
+            quizView = view;
+            $('quiz-run').classList.toggle('hidden', view !== 'run');
+            $('quiz-summary').classList.toggle('hidden', view !== 'summary');
+        }
+
+        function startQuizRound(indices) {
+            const pool = Array.isArray(indices) && indices.length ? indices.slice() : quizQuestions.map((_, i) => i);
+            quizSeq = shuffle(pool);
+            quizPos = 0;
+            quizResults = [];
+            roundStart = Date.now();
+            showQuizView('run');
+            renderQuiz();
+            window.scrollTo({ top: 0 });
+        }
+
+        function renderScore() {
+            const correct = quizResults.filter(r => r.ok).length;
+            $('quiz-score').textContent = quizResults.length ? `${correct} of ${quizResults.length} correct` : '';
+            $('quiz-progress-fill').style.width = `${(quizResults.length / quizSeq.length) * 100}%`;
+        }
+
+        function renderQuiz() {
+            quizStarted = true;
+            quizAnswered = false;
+            const q = quizQuestions[quizSeq[quizPos]];
+            quizOrder = shuffle(q.options.map((_, i) => i));
+
+            $('quiz-tag').innerHTML = withDot(q.tag, q.tag);
+            $('quiz-progress-text').textContent = `Question ${quizPos + 1} of ${quizSeq.length}`;
+            $('quiz-question').innerHTML = q.question;
+
+            const box = $('quiz-options');
+            box.innerHTML = '';
+            quizOrder.forEach((oi, pos) => {
+                const btn = document.createElement('button');
+                btn.className = 'opt';
+                btn.innerHTML = `<span class="letter">${'ABCD'[pos]}</span><span class="flex-1 min-w-0">${q.options[oi].text}</span>`;
+                btn.onclick = () => selectQuizOption(pos);
+                box.appendChild(btn);
+            });
+
+            $('quiz-feedback').classList.add('hidden');
+            $('quiz-next-btn').classList.add('hidden');
+            $('quiz-next-btn').textContent = quizPos === quizSeq.length - 1 ? 'See results' : 'Next';
+            renderScore();
+            fadeIn($('quiz-run'));
+            renderMath($('quiz-run'));
+        }
+
+        function selectQuizOption(pos) {
+            if (quizAnswered || quizView !== 'run') return;
+            quizAnswered = true;
+            const qi = quizSeq[quizPos];
+            const q = quizQuestions[qi];
+            const chosen = q.options[quizOrder[pos]];
+            const right = q.options.find(o => o.correct);
+            const isCorrect = chosen.correct;
+
+            [...$('quiz-options').children].forEach((b, p) => {
+                b.disabled = true;
+                const o = q.options[quizOrder[p]];
+                if (o.correct) b.classList.add('correct');
+                else if (p === pos) b.classList.add('wrong');
+                else b.classList.add('dim');
+            });
+
+            quizResults.push({ qi, chosen: quizOrder[pos], ok: isCorrect });
+            const fb = $('quiz-feedback');
+            if (isCorrect) {
+                fb.className = 'feedback ok';
+                fb.innerHTML = `<span class="head">Correct</span>${chosen.rationale}`;
+            } else {
+                fb.className = 'feedback bad';
+                fb.innerHTML = `<span class="head">Incorrect</span>${chosen.rationale}<div class="extra">${right.rationale}</div>`;
+            }
+            fadeIn(fb);
+
+            saveProgress();
+            updateHUD();
+            renderScore();
+            $('quiz-next-btn').classList.remove('hidden');
+            renderMath(fb);
+        }
+
+        function nextQuizQuestion() {
+            if (!quizAnswered || quizView !== 'run') return;
+            if (quizPos === quizSeq.length - 1) { showSummary(); return; }
+            quizPos++;
+            renderQuiz();
+        }
+
+        function endRound() {
+            if (quizResults.length === 0) { toast('Answer at least one question first'); return; }
+            showSummary();
+        }
+
+        // ---------- Results overview ----------
+        function formatDuration(ms) {
+            const s = Math.round(ms / 1000);
+            return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+        }
+
+        function showSummary() {
+            summaryRows = quizSeq.map((qi, n) => {
+                const r = quizResults.find(x => x.qi === qi);
+                return { qi, n: n + 1, status: r ? (r.ok ? 'ok' : 'bad') : 'skip', chosen: r ? r.chosen : null };
+            });
+            const total = summaryRows.length;
+            const correct = summaryRows.filter(r => r.status === 'ok').length;
+            const wrong = summaryRows.filter(r => r.status === 'bad').length;
+            const skipped = total - correct - wrong;
+            const answered = correct + wrong;
+
+            $('sum-title').textContent = skipped ? 'Round ended early' : 'Round complete';
+            $('sum-score').textContent = correct;
+            $('sum-total').textContent = total;
+            $('sum-pct').textContent = answered ? `${Math.round((correct / answered) * 100)}%` : '–';
+            $('sum-wrong').textContent = wrong;
+            $('sum-skipped').textContent = skipped;
+            $('sum-time').textContent = formatDuration(Date.now() - roundStart);
+
+            const byTag = {};
+            summaryRows.forEach(r => {
+                const tag = quizQuestions[r.qi].tag;
+                byTag[tag] = byTag[tag] || { total: 0, ok: 0 };
+                byTag[tag].total++;
+                if (r.status === 'ok') byTag[tag].ok++;
+            });
+            $('sum-topics').innerHTML = Object.keys(byTag).sort().map(tag => {
+                const t = byTag[tag];
+                return `<div class="topic-row" style="--c:${colorFor(tag)}"><span class="with-dot min-w-0"><span class="dot"></span><span class="truncate">${tag}</span></span>
+                    <span class="bar"><span style="width:${(t.ok / t.total) * 100}%"></span></span>
+                    <span class="n">${t.ok}/${t.total}</span></div>`;
+            }).join('');
+
+            $('f-all').textContent = total;
+            $('f-bad').textContent = total - correct;
+            $('f-ok').textContent = correct;
+            $('sum-all-count').textContent = quizQuestions.length;
+
+            selected = new Set(summaryRows.filter(r => r.status !== 'ok').map(r => r.qi));
+            setSumFilter('all');
+            updateSelection();
+            showQuizView('summary');
+            fadeIn($('quiz-summary'));
+            window.scrollTo({ top: 0 });
+        }
+
+        function setSumFilter(f) {
+            sumFilter = f;
+            [...$('sum-filter').children].forEach(b => b.classList.toggle('is-active', b.dataset.f === f));
+            renderSummaryList();
+        }
+
+        function renderSummaryList() {
+            const rows = summaryRows.filter(r => sumFilter === 'all' || (sumFilter === 'ok' ? r.status === 'ok' : r.status !== 'ok'));
+            const label = { ok: 'Correct', bad: 'Incorrect', skip: 'Skipped' };
+            $('sum-list').innerHTML = rows.map(r => {
+                const q = quizQuestions[r.qi];
+                const right = q.options.find(o => o.correct);
+                const chosen = r.chosen != null ? q.options[r.chosen] : null;
+                const on = selected.has(r.qi);
+                return `<li class="${on ? '' : 'excluded'}" data-qi="${r.qi}">
+                    <input type="checkbox" ${on ? 'checked' : ''} aria-label="Include question ${r.n} in the retake">
+                    <span class="num">${r.n}</span>
+                    <div class="sum-body min-w-0 flex-1">
+                        <div class="sum-q">${q.question}</div>
+                        <div class="sum-tag">${q.tag}</div>
+                        <div class="sum-ans">
+                            <div><span class="k">Your answer</span>${chosen ? `<span class="${r.status === 'ok' ? 'v-ok' : 'v-bad'}">${chosen.text}</span>` : '<span class="faint">Not answered</span>'}</div>
+                            ${r.status !== 'ok' ? `<div><span class="k">Correct answer</span><span class="v-ok">${right.text}</span></div>` : ''}
+                        </div>
+                        <details><summary>Show explanation</summary><div class="expl">${right.rationale}</div></details>
+                    </div>
+                    <span class="status ${r.status}">${label[r.status]}</span>
+                </li>`;
+            }).join('') || '<li class="faint text-sm">No questions in this view.</li>';
+            renderMath($('sum-list'));
+        }
+
+        function updateSelection() {
+            const n = selected.size;
+            $('sum-selected').textContent = n
+                ? `${n} of ${summaryRows.length} questions selected for retake`
+                : 'No questions selected for retake';
+            $('retake-btn').disabled = n === 0;
+            $('retake-btn').textContent = n ? `Retake ${n} selected` : 'Retake selected';
+        }
+
+        function selectWhere(fn) {
+            selected = new Set(summaryRows.filter(fn).map(r => r.qi));
+            renderSummaryList();
+            updateSelection();
+        }
+
+        function retakeSelected() {
+            if (selected.size) startQuizRound([...selected]);
+        }
+
+        $('sum-filter').addEventListener('click', e => {
+            const b = e.target.closest('button[data-f]');
+            if (b) setSumFilter(b.dataset.f);
+        });
+
+        $('sum-list').addEventListener('change', e => {
+            if (e.target.type !== 'checkbox') return;
+            const li = e.target.closest('li');
+            const qi = Number(li.dataset.qi);
+            if (e.target.checked) selected.add(qi); else selected.delete(qi);
+            li.classList.toggle('excluded', !e.target.checked);
+            updateSelection();
+        });
+
+        // ---------- Formula search ----------
+        // Indexed before KaTeX renders, so raw LaTeX names (tan, log …) are searchable too.
+        const vaultRows = [...document.querySelectorAll('.f-row')].map(el => ({
+            el,
+            text: [el.closest('.v-card').dataset.title, el.closest('.v-group').dataset.title || '', el.textContent]
+                .join(' ').toLowerCase().replace(/\\/g, ' ')
+        }));
+
+        function filterVault(query) {
+            const words = query.toLowerCase().trim().split(/\s+/).filter(Boolean);
+            vaultRows.forEach(r => r.el.classList.toggle('hide', !words.every(w => r.text.includes(w))));
+            document.querySelectorAll('.v-group').forEach(g => g.classList.toggle('hide', !g.querySelector('.f-row:not(.hide)')));
+            let any = false;
+            document.querySelectorAll('.v-card').forEach(c => {
+                const vis = !!c.querySelector('.f-row:not(.hide)');
+                c.classList.toggle('hide', !vis);
+                any = any || vis;
+            });
+            $('vault-empty').classList.toggle('hidden', any);
+            $('vault-empty-q').textContent = `“${query.trim()}”`;
+        }
+
+        // ---------- Settings ----------
+        const DEFAULT_SETTINGS = { focus: 25, break: 5, autostart: true };
+        let settings = { ...DEFAULT_SETTINGS, ...JSON.parse(localStorage.getItem('math_settings') || '{}') };
+        const LIMITS = { focus: [1, 120], break: [1, 60] };
+
+        function saveSettings() {
+            localStorage.setItem('math_settings', JSON.stringify(settings));
+        }
+
+        function renderSettings() {
+            $('set-focus').value = settings.focus;
+            $('set-break').value = settings.break;
+            $('set-autostart').checked = settings.autostart;
+            document.querySelectorAll('.break-min').forEach(el => el.textContent = settings.break);
+        }
+
+        function setSetting(key, value) {
+            if (key === 'autostart') {
+                settings.autostart = !!value;
+            } else {
+                const [lo, hi] = LIMITS[key];
+                const n = Math.round(Number(value));
+                settings[key] = Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : DEFAULT_SETTINGS[key];
+            }
+            saveSettings();
+            renderSettings();
+            // An untouched, paused timer picks up the new length straight away
+            if (!timerRunning && timeLeft === timerTotal) { setMode(timerMode); }
+        }
+
+        function stepSetting(key, delta) {
+            setSetting(key, settings[key] + delta);
+        }
+
+        function restoreDefaults() {
+            settings = { ...DEFAULT_SETTINGS };
+            saveSettings();
+            renderSettings();
+            toast('Defaults restored');
+        }
+
+        function applyTimerNow() {
+            setMode('focus');
+            timerRunning = false;
+            renderTimer();
+            toast(`Timer reset to ${settings.focus} minutes`);
+        }
+
+        // ---------- Pomodoro timer ----------
+        const ICON_PLAY = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg>';
+        const ICON_PAUSE = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>';
+        let timerMode = 'focus';   // 'focus' | 'break'
+        let timerTotal = settings.focus * 60;
+        let timeLeft = timerTotal;
+        let timerRunning = settings.autostart;
+
+        function setMode(mode) {
+            timerMode = mode;
+            timerTotal = (mode === 'focus' ? settings.focus : settings.break) * 60;
+            timeLeft = timerTotal;
+            $('timer-wrap').classList.remove('is-done');
+            renderTimer();
+        }
+
+        function renderTimer() {
+            const m = Math.floor(timeLeft / 60), s = timeLeft % 60;
+            $('pomodoro-timer').textContent = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+            $('timer-mode').textContent = timerMode === 'focus' ? 'Focus' : 'Break';
+            $('timer-toggle').innerHTML = timerRunning ? ICON_PAUSE : ICON_PLAY;
+            $('timer-toggle').setAttribute('aria-label', timerRunning ? 'Pause timer' : 'Start timer');
+            $('timer-wrap').classList.toggle('is-paused', !timerRunning);
+            $('timer-wrap').classList.toggle('is-break', timerMode === 'break');
+        }
+
+        function toggleTimer() {
+            if (timeLeft === 0) setMode(timerMode);
+            timerRunning = !timerRunning;
+            renderTimer();
+        }
+
+        function resetTimer() {
+            setMode(timerMode);
+            timerRunning = false;
+            renderTimer();
+        }
+
+        function openModal(id) {
+            closeModals();
+            $(id).classList.remove('hidden');
+            const primary = $(id).querySelector('.btn-primary');
+            if (primary) primary.focus({ preventScroll: true });
+            $(id).querySelector('.modal-box').scrollTop = 0;
+        }
+
+        function closeModals() {
+            document.querySelectorAll('.modal').forEach(m => m.classList.add('hidden'));
+        }
+
+        const modalOpen = () => !!document.querySelector('.modal:not(.hidden)');
+
+        function startBreak() {
+            closeModals();
+            setMode('break');
+            timerRunning = true;
+            renderTimer();
+        }
+
+        function skipBreak() {
+            closeModals();
+            setMode('focus');
+            timerRunning = true;
+            renderTimer();
+        }
+
+        function startFocus() {
+            closeModals();
+            setMode('focus');
+            timerRunning = true;
+            renderTimer();
+        }
+
+        function onTimerFinished() {
+            timerRunning = false;
+            $('timer-wrap').classList.add('is-done');
+            renderTimer();
+            if (timerMode === 'focus') {
+                $('break-done-min').textContent = Math.round(timerTotal / 60);
+                renderSettings();
+                openModal('break-modal');
+            } else {
+                $('next-focus-min').textContent = settings.focus;
+                openModal('focus-modal');
+            }
+        }
+
+        setInterval(() => {
+            if (!timerRunning || timeLeft <= 0) return;
+            timeLeft--;
+            renderTimer();
+            if (timeLeft === 0) onTimerFinished();
+        }, 1000);
+
+        // ---------- Study videos ----------
+        const VIDEOS = [
+            { cat: 'Logarithms', covers: 'What a logarithm is, the log rules (product, quotient, power) and switching bases.', videos: [
+                { id: 'p7hD9VdXv9U', title: 'Logarithms' },
+                { id: 'FFm-zaFW_X4', title: 'Change of Base Formula - Logarithms' } ] },
+            { cat: 'Arithmetic Seq', covers: 'Common difference, the nth-term formula and the sum of the first n terms.', videos: [
+                { id: 'XZJdyPkCxuE', title: 'Arithmetic Sequences and Arithmetic Series - Basic Introduction' } ] },
+            { cat: 'Geometric Seq', covers: 'Common ratio, the nth-term formula, finite sums and infinite sums when |q| < 1.', videos: [
+                { id: 'zRKZ0-kOUZM', title: 'Geometric Series and Geometric Sequences - Basic Introduction' } ] },
+            { cat: 'Trig Basics', covers: 'The Pythagorean identities and the sum and difference (addition) formulas.', videos: [
+                { id: 'TpADRvW8zm8', title: 'Pythagorean Identities - Examples & Practice Problems' },
+                { id: 'sU2pyMR8GZ4', title: 'Sum and Difference Identities & Formulas - Sine, Cosine, Tangent' } ] },
+            { cat: 'Double & Sum-Prod', covers: 'Double-angle formulas for sin, cos and tan, and turning sums into products.', videos: [
+                { id: 'SE5SBTgrwH8', title: 'Double Angle Identities & Formulas of Sin, Cos & Tan' },
+                { id: 'uUh2B9hnI_U', title: 'Sum to Product Identities and Product to Sum Formulas' } ] },
+            { cat: 'Trig Equations', covers: 'Solving sin, cos and tan equations and writing the general solution with k.', videos: [
+                { id: 'VMAMARmmDac', title: 'Solving Trigonometric Equations - Identities, Multiple Angles, General Solution' } ] },
+        ];
+
+        function renderStudy() {
+            $('study-list').innerHTML = VIDEOS.map(t => `
+                <div class="study-card" style="--c:${colorFor(t.cat)}">
+                    <div>
+                        <h3 class="with-dot"><span class="dot"></span>${TOPICS[t.cat]}</h3>
+                        <p class="covers">${t.covers}</p>
+                        <button class="to-cards" onclick="openTopicCards('${t.cat}')">Practice with flashcards →</button>
+                    </div>
+                    <div class="min-w-0">
+                        ${t.videos.map(v => `
+                            <a class="video" href="https://www.youtube.com/watch?v=${v.id}" target="_blank" rel="noopener noreferrer">
+                                <img src="https://i.ytimg.com/vi/${v.id}/mqdefault.jpg" alt="" loading="lazy">
+                                <div class="min-w-0"><div class="vt">${v.title}</div><div class="vc">The Organic Chemistry Tutor · YouTube</div></div>
+                            </a>`).join('')}
+                    </div>
+                </div>`).join('');
+        }
+
+        function openTopicCards(cat) {
+            activeFilter = cat;
+            switchTab('flashcards');
+            window.scrollTo({ top: 0 });
+        }
+
+        // ---------- Keyboard ----------
+        document.addEventListener('keydown', e => {
+            if (e.metaKey || e.ctrlKey || e.altKey) return;
+            if (modalOpen()) { if (e.key === 'Escape') closeModals(); return; }
+            const t = e.target;
+            if (t instanceof Element && t.matches('input, textarea')) {
+                if (e.key === 'Escape') { t.value = ''; filterVault(''); t.blur(); }
+                return;
+            }
+            if (t instanceof Element && t.tagName === 'BUTTON' && (e.key === ' ' || e.key === 'Enter')) return;
+
+            if (currentTab === 'flashcards') {
+                if (!revealed && (e.key === ' ' || e.key === 'Enter')) { e.preventDefault(); revealCard(); }
+                else if (revealed && (e.key === '1' || e.key === 'ArrowRight')) markGotIt();
+                else if (revealed && (e.key === '2' || e.key === 'ArrowLeft')) markStillFuzzy();
+            } else if (currentTab === 'quiz' && quizView === 'run') {
+                if (!quizAnswered && ['1', '2', '3', '4'].includes(e.key)) selectQuizOption(Number(e.key) - 1);
+                else if (quizAnswered && (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowRight')) { e.preventDefault(); nextQuizQuestion(); }
+            } else if (currentTab === 'cheatsheet' && e.key === '/') {
+                e.preventDefault();
+                $('vault-search').focus();
+            }
+        });
+
+        window.onload = () => {
+            refreshDeck(null);
+            renderSettings();
+            renderStudy();
+            renderTimer();
+            renderMath();
+        };
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js" onload="renderMath()"></script>
+</body>
+</html>
